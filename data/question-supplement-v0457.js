@@ -169,6 +169,165 @@ window.QUESTION_SUPPLEMENTS.push({
       "modelAnswer": "Thank you for explaining the history of the old bridge.",
       "explanation": "採点観点：①Thank you ②橋の歴史について感謝 ③自然な英文。",
       "source": "original-v0.45.7"
+    },
+    {
+      "id": "v0477_en_g1_between",
+      "subject": "english",
+      "field": "language",
+      "unit": "basic-sentences",
+      "grades": [
+        1
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 1,
+      "question": "「美術室は図書室と体育館の間にあります。」になるように、空欄に入る語句を選びなさい。 The art room is (　　) the library and the gym.",
+      "choices": [
+        "behind",
+        "near",
+        "between",
+        "in front of"
+      ],
+      "answer": 2,
+      "explanation": "between A and B は「AとBの間に」。behind は「後ろに」、near は「近くに」、in front of は「前に」です。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g1_reads",
+      "subject": "english",
+      "field": "language",
+      "unit": "basic-sentences",
+      "grades": [
+        1
+      ],
+      "textbookPublisher": "common",
+      "type": "fill",
+      "difficulty": 1,
+      "question": "現在の習慣を表す I read comics after school. の主語を Leo に変えます。空欄を英語1語で埋めなさい。 Leo （1） comics after school.",
+      "blanks": [
+        [
+          "reads"
+        ]
+      ],
+      "explanation": "Leo は he に置き換えられる三人称単数です。現在の習慣を表す肯定文では、一般動詞 read に -s を付けて reads とします。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g2_borrow",
+      "subject": "english",
+      "field": "communication",
+      "unit": "conversation",
+      "grades": [
+        2
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 1,
+      "question": "「今日、あなたの辞書を借りてもいいですか。」になるように、空欄に入る語を選びなさい。 May I (　　) your dictionary today?",
+      "choices": [
+        "bring",
+        "return",
+        "lend",
+        "borrow"
+      ],
+      "answer": 3,
+      "explanation": "借りる人が主語なので borrow を使います。lend は「貸す」で、持ち主の側から言うと Can you lend me your dictionary? です。bring は「持ってくる」、return は「返す」を表します。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g2_comparative",
+      "subject": "english",
+      "field": "language",
+      "unit": "comparison-passive",
+      "grades": [
+        2
+      ],
+      "textbookPublisher": "common",
+      "type": "reorder",
+      "difficulty": 2,
+      "question": "「このかばんは私のかばんより重いです。」になるように並べ替えなさい。",
+      "items": [
+        "This bag",
+        "is",
+        "heavier",
+        "than",
+        "mine",
+        "."
+      ],
+      "answerOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "explanation": "heavier than ... で「～より重い」。heavy の y を i に変えて -er を付けて heavier を作ります。ここで mine は my bag の代わりです。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g3_radio_story",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 2,
+      "question": "Maoが最初の番組に加えたいと思った話はどれですか。",
+      "stimulusTitle": "中3英語 校内放送の番組づくり",
+      "passage": "Mao and Luis made a radio program for their school. Their first program was about the school garden. They wrote the whole program before talking to the students who worked in the garden. During the interviews, one student said that there were more insects in the garden after a new kind of flower was planted. Mao wanted to add this story, but there was no room for it in the program.\n\nFor their next program, they changed the order of their work. They talked to the members of the drama club first. Then they chose which stories to use and wrote the program. Luis was surprised that a short interview gave them an idea they had not thought of before.",
+      "choices": [
+        "新しい種類の花が植えられたあと、虫が増えた話。",
+        "虫が減ったため、菜園で花を育て始めた話。",
+        "花を植える場所を変えたあと、虫がいなくなった話。",
+        "虫が増えたことをきっかけに、植える花の種類を変えた話。"
+      ],
+      "answer": 0,
+      "explanation": "第1段落の終わりで加えたいと思った this story は、直前の生徒の発言を指します。新しい種類の花が植えられたあと、菜園に虫が増えたという話です。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g3_radio_order",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 3,
+      "question": "最初の番組で起きたことを踏まえ、2人が次の番組で作業の順番を変えた理由として最も適切なものはどれですか。",
+      "stimulusTitle": "中3英語 校内放送の番組づくり",
+      "passage": "Mao and Luis made a radio program for their school. Their first program was about the school garden. They wrote the whole program before talking to the students who worked in the garden. During the interviews, one student said that there were more insects in the garden after a new kind of flower was planted. Mao wanted to add this story, but there was no room for it in the program.\n\nFor their next program, they changed the order of their work. They talked to the members of the drama club first. Then they chose which stories to use and wrote the program. Luis was surprised that a short interview gave them an idea they had not thought of before.",
+      "choices": [
+        "取材の時間が短く、番組に使える話が足りなかったから。",
+        "放送する前に、出演者の希望する番組名を聞く必要があったから。",
+        "書いた原稿を、取材に答える人へ先に読んでもらいたかったから。",
+        "取材で得た話も選んでから、放送用の原稿にしたかったから。"
+      ],
+      "answer": 3,
+      "explanation": "最初は原稿を先に書いたため、取材で聞いた話を加える余地がありませんでした。次の番組では取材を先にし、そこで聞いた話の中から選んで、あとで原稿にできました。",
+      "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "v0477_en_g3_suggest_another_day",
+      "subject": "english",
+      "field": "communication",
+      "unit": "writing",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "text",
+      "difficulty": 2,
+      "question": "友達から「Can we study together at the library on Saturday?」と聞かれました。土曜日は都合が悪いと伝え、代わりに日曜日に図書館で一緒に勉強する提案を、英語2文で書きなさい。",
+      "modelAnswer": "I cannot study with you on Saturday. How about studying together at the library on Sunday?",
+      "explanation": "①土曜日は一緒に勉強できないこと、②日曜日に図書館で一緒に勉強する提案、の2点で確認します。How about studying together at the library on Sunday? や Can we study together at the library on Sunday instead? のどちらでも提案が伝わります。",
+      "source": "original-entrance-foundations-v0477"
     }
   ]
 });

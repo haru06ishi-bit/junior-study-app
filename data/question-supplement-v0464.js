@@ -127,6 +127,143 @@ window.QUESTION_SUPPLEMENTS.push({
       "question": "「東の野」と「かへり見すれば」の視線の動きが、景色の広がりをどう表しているか説明しなさい。",
       "modelAnswer": "東の空に明け方の光を見るところから、振り返って傾く月を見るところへ視線が動き、反対方向に広がる夜明けの空を印象づけている。",
       "explanation": "採点観点：①東の空の光 ②振り返った先の傾く月 ③視線の移動と広がり。"
+    },
+    {
+      "id": "entrance_ja_bundle_read",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 1,
+      "source": "original-admission-practice",
+      "question": "「配る資料を【束ねる】」の【 】の読みを、送り仮名も含めてひらがなで書きなさい。",
+      "explanation": "「束ねる」は「たばねる」と読み、いくつかのものを一つのまとまりにすることです。この文では、ばらばらの資料をひとまとめにします。",
+      "type": "word",
+      "answers": [
+        "たばねる"
+      ]
+    },
+    {
+      "id": "entrance_ja_secure_write",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 1,
+      "source": "original-admission-practice",
+      "question": "「行事に必要な道具を【かくほ】する」の【 】を漢字二字で書きなさい。",
+      "explanation": "必要なものを手に入れて使えるようにするので「確保」です。「確」は「たしか」、「保」は「たもつ」という意味があります。",
+      "type": "word",
+      "answers": [
+        "確保"
+      ]
+    },
+    {
+      "id": "entrance_ja_umbrella_result",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "expository",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "question": "係が傘立てを移したあとに観察して確かめた結果はどれですか。",
+      "explanation": "末文の「次に雨が降った日は、廊下の水滴が減った」が観察結果です。水滴が完全になくなったか、傘立ての空きがどれほど変わったかまでは書かれていません。",
+      "type": "choice",
+      "stimulusTitle": "傘を置く場所を考える",
+      "passage": "雨の日、学校の廊下に水滴が残った。係は傘立ての数が足りないのだと考えた。そこで雨の日の登校時に調べると、傘立てに空きがあるのに、そこまでの廊下はぬれていた。生徒がぬれた傘を持って廊下を歩く間に、水が落ちたのだ。そこで係は傘立てを入口の近くに移した。すると、次に雨が降った日は、廊下の水滴が減った。",
+      "choices": [
+        "次に雨が降った日は、廊下と入口のどちらにも水滴が残らなかった。",
+        "次に雨が降った日は、傘立てに残っている空きが増えた。",
+        "次に雨が降った日は、廊下に残る水滴が前より減った。",
+        "次に雨が降った日は、傘立てまで歩く生徒の人数が減った。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "entrance_ja_paper_change",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "literature",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "question": "結びで悠が新しい紙に線を引いたときの気持ちとして、最も適切なものを選びなさい。",
+      "explanation": "最初の「説明しても伝わらない」は、話しても道順が伝わらないことへのあきらめを示します。その後、凪が描いた階段の絵を見て、自分で階段から体育館までの線を引きました。絵を使えば伝えられると考え始めたことが分かります。",
+      "type": "choice",
+      "stimulusTitle": "道順の線",
+      "passage": "悠は転校してきた凪に体育館への道を説明したが、凪が首をかしげるたびに、言葉が止まった。「説明しても伝わらない」と、悠は手元の紙を裏返した。凪は紙の端に階段の絵を描き、「ここから？」と聞いた。その小さな絵から体育館までなら描けそうだ。悠は新しい紙を引き寄せ、階段から体育館へ続く線を引いた。",
+      "choices": [
+        "凪が階段を間違えたことが気になり、話を初めからやり直したかった。",
+        "絵を使えば道順を伝えられそうだと思い、説明を続けようとした。",
+        "凪が体育館までの道を知っていたので、説明を終えられると思った。",
+        "自分の言葉で通じたことがうれしく、別の場所も案内したくなった。"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "entrance_ja_old_kana_voice",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "classics",
+      "grades": [
+        1,
+        2
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 1,
+      "source": "original-admission-practice",
+      "question": "「鳥のこゑ」の「こゑ」を現代仮名遣いに直しなさい。",
+      "explanation": "歴史的仮名遣いの「こゑ」は、現代仮名遣いで「こえ」と書きます。この文では鳥の鳴き声のことです。",
+      "type": "word",
+      "answers": [
+        "こえ"
+      ]
+    },
+    {
+      "id": "entrance_ja_rain_shelter",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "classics",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "question": "翁が童に提案したこととして、最も適切なものを選びなさい。",
+      "explanation": "「雨のやむまで、そこに休まむ」の「休まむ」は「休もう」です。「そこ」は直前の「この先に小さき堂」を指します。急いで山を越えるのは童の提案です。",
+      "type": "choice",
+      "stimulusTitle": "山道の雨（練習用の創作古文）",
+      "passage": "秋の夕暮れ、山道を行くに、雨降り出でぬ。童、「急ぎて山を越えむ」と言ふ。翁、「この先に小さき堂あり。雨のやむまで、そこに休まむ」と言ひて、童を導きけり。\n注　雨降り出でぬ：雨が降り始めた。翁：年を取った男の人。",
+      "choices": [
+        "先にある小さな堂で、雨がやむまで休む。",
+        "雨が強くなる前に、急いで山を越える。",
+        "小さな堂に立ち寄り、山へ入る道を尋ねる。",
+        "山道の入口へ戻って、雨の様子を見て待つ。"
+      ],
+      "answer": 0
     }
   ]
 });

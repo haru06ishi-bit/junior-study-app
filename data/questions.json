@@ -3972,14 +3972,15 @@
         "おっしゃる",
         "召し上がる",
         "申し上げる",
-        "いらっしゃる"
+        "いらっしゃる",
+        "拝見する"
       ],
       "answers": [
         0,
         1,
         3
       ],
-      "explanation": "「おっしゃる」「召し上がる」「いらっしゃる」は相手側の動作を高める尊敬語です。「申し上げる」は謙譲語です。",
+      "explanation": "「おっしゃる」「召し上がる」「いらっしゃる」は相手側の動作を高める尊敬語です。「申し上げる」と「拝見する」は自分側の動作をへりくだって言う謙譲語です。",
       "difficulty": 2
     },
     {
@@ -6038,7 +6039,7 @@
       ],
       "topic": "平方根による解法",
       "type": "fill",
-      "question": "2x²−8=0 → 2x²=8 → x²=（1） → x=（2）。",
+      "question": "2x²−8=0 → 2x²=8 → x²=（1） → x=（2）。空欄2には、方程式の解を二つとも入れなさい。",
       "blanks": [
         [
           "4"
@@ -6061,7 +6062,7 @@
       ],
       "topic": "因数分解による解法",
       "type": "fill",
-      "question": "x²+6x+5=0を解く。(x+（1）)(x+（2）)=0 より、解を小さい順に x=（3）,（4）とする。",
+      "question": "x²+6x+5=0を解く。(x+（1）)(x+（2）)=0 より、解を小さい順に x=（3）,（4）とする。（1）に入る数は（2）に入る数より小さくします。",
       "blanks": [
         [
           "1"
@@ -6239,7 +6240,7 @@
       ],
       "topic": "体積比",
       "type": "fill",
-      "question": "相似比が2:3の相似な立体の体積比は 2³:3³=（1）:（2）。",
+      "question": "相似比が2:3の相似な立体の体積比は 2³:3³=（1）:（2）。最も簡単な整数の比で答えなさい。",
       "blanks": [
         [
           "8"
@@ -6424,7 +6425,8 @@
         ],
         [
           "0.2",
-          "20%"
+          "20%",
+          "1/5"
         ],
         [
           "100"
@@ -21653,7 +21655,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "x²−5x+6=0を因数分解すると(x−（1）)(x−（2）)=0。",
+      "question": "x²−5x+6=0を因数分解すると(x−（1）)(x−（2）)=0。（1）に入る数は（2）に入る数より小さくします。",
       "blanks": [
         [
           "2"
@@ -21723,7 +21725,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "x²−5x+6=0を因数分解すると(x−（1）)(x−（2）)=0。",
+      "question": "x²−5x+6=0を因数分解すると(x−（1）)(x−（2）)=0。（1）に入る数は（2）に入る数より小さくします。",
       "blanks": [
         [
           "2"
@@ -22396,7 +22398,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "相似比が2:3のとき、面積比は（1）:（2）。",
+      "question": "相似比が2:3のとき、面積比は（1）:（2）。最も簡単な整数の比で答えなさい。",
       "blanks": [
         [
           "4"
@@ -22466,7 +22468,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "相似比が2:3のとき、面積比は（1）:（2）。",
+      "question": "相似比が2:3のとき、面積比は（1）:（2）。最も簡単な整数の比で答えなさい。",
       "blanks": [
         [
           "4"
@@ -22783,7 +22785,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。",
+      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。最も簡単な分数で答えなさい。",
       "blanks": [
         [
           "1"
@@ -22830,7 +22832,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。",
+      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。最も簡単な分数で答えなさい。",
       "blanks": [
         [
           "1"
@@ -22877,7 +22879,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。",
+      "question": "硬貨を1回投げて表が出る確率は（1）/（2）。最も簡単な分数で答えなさい。",
       "blanks": [
         [
           "1"
@@ -26210,7 +26212,7 @@
       "difficulty": 2,
       "textbookPublisher": "gakko-tosho",
       "source": "publisher-balance-original",
-      "question": "1〜6の目があるさいころを1回投げるとき、偶数が出る確率は（1）/（2）。",
+      "question": "1〜6の目があるさいころを1回投げるとき、偶数が出る確率は（1）/（2）。最も簡単な分数で答えなさい。",
       "explanation": "偶数は3通りなので3/6=1/2です。",
       "blanks": [
         [
@@ -26295,7 +26297,7 @@
       "difficulty": 2,
       "textbookPublisher": "gakko-tosho",
       "source": "publisher-balance-original",
-      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。",
+      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。（1）に入る数は（2）に入る数より小さくします。",
       "explanation": "積が12、和が7になる3と4を使います。",
       "blanks": [
         [
@@ -26356,7 +26358,7 @@
       "difficulty": 2,
       "textbookPublisher": "gakko-tosho",
       "source": "publisher-balance-original",
-      "question": "相似比が3:5のとき、面積比は（1）:（2）。",
+      "question": "相似比が3:5のとき、面積比は（1）:（2）。最も簡単な整数の比で答えなさい。",
       "explanation": "面積比は相似比の2乗なので9:25です。",
       "blanks": [
         [
@@ -26620,7 +26622,7 @@
       "difficulty": 2,
       "textbookPublisher": "keirinkan",
       "source": "publisher-balance-original",
-      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。",
+      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。（1）に入る数は（2）に入る数より小さくします。",
       "explanation": "積が12、和が7になる3と4を使います。",
       "blanks": [
         [
@@ -26681,7 +26683,7 @@
       "difficulty": 2,
       "textbookPublisher": "keirinkan",
       "source": "publisher-balance-original",
-      "question": "相似比が3:5のとき、面積比は（1）:（2）。",
+      "question": "相似比が3:5のとき、面積比は（1）:（2）。最も簡単な整数の比で答えなさい。",
       "explanation": "面積比は相似比の2乗なので9:25です。",
       "blanks": [
         [
@@ -26927,7 +26929,7 @@
       "difficulty": 2,
       "textbookPublisher": "kyoiku-shuppan",
       "source": "publisher-balance-original",
-      "question": "1〜6の目があるさいころを1回投げるとき、偶数が出る確率は（1）/（2）。",
+      "question": "1〜6の目があるさいころを1回投げるとき、偶数が出る確率は（1）/（2）。最も簡単な分数で答えなさい。",
       "explanation": "偶数は3通りなので3/6=1/2です。",
       "blanks": [
         [
@@ -27012,7 +27014,7 @@
       "difficulty": 2,
       "textbookPublisher": "kyoiku-shuppan",
       "source": "publisher-balance-original",
-      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。",
+      "question": "x²−7x+12=0を因数分解すると(x−（1）)(x−（2）)=0。（1）に入る数は（2）に入る数より小さくします。",
       "explanation": "積が12、和が7になる3と4を使います。",
       "blanks": [
         [
@@ -27073,7 +27075,7 @@
       "difficulty": 2,
       "textbookPublisher": "kyoiku-shuppan",
       "source": "publisher-balance-original",
-      "question": "相似比が3:5のとき、面積比は（1）:（2）。",
+      "question": "相似比が3:5のとき、面積比は（1）:（2）。最も簡単な整数の比で答えなさい。",
       "explanation": "面積比は相似比の2乗なので9:25です。",
       "blanks": [
         [
@@ -62275,6 +62277,68 @@
       "question": "英語部の友達を、金曜日の放課後の練習に誘います。練習する曜日と時間帯を伝え、一緒に練習しないかをたずねる英文を2文で書きなさい。",
       "explanation": "① 金曜日の放課後に練習すること、② 一緒に練習しないか友達にたずねていること、の2点を確認します。Do you want to practice with us? など、相手への誘いが伝われば別の表現でも構いません。",
       "modelAnswer": "We will practice after school on Friday. Would you like to practice with us?"
+    },
+    {
+      "id": "v0478_math_g1_proportion",
+      "subject": "math",
+      "unit": "proportion",
+      "field": "functions",
+      "grades": [
+        1
+      ],
+      "difficulty": 1,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "同じ速さで進む自転車は4分で600m進む。速さは毎分（1）mで、7分では（2）m進む。",
+      "blanks": [
+        [
+          "150"
+        ],
+        [
+          "1050",
+          "1,050"
+        ]
+      ],
+      "explanation": "1分あたりの道のりは600÷4=150mです。道のりは時間に比例するので、7分では150×7=1050mです。"
+    },
+    {
+      "id": "v0478_math_g2_median",
+      "subject": "math",
+      "unit": "data-distribution",
+      "field": "data",
+      "grades": [
+        2
+      ],
+      "difficulty": 1,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "ある班の記録は8、3、11、7、6、8です。中央値は（1）です。",
+      "blanks": [
+        [
+          "7.5",
+          "15/2"
+        ]
+      ],
+      "explanation": "小さい順に3、6、7、8、8、11。データが6個なので中央の3番目と4番目を平均して (7+8)÷2=7.5 です。"
+    },
+    {
+      "id": "v0478_math_g3_rate",
+      "subject": "math",
+      "unit": "quadratic-function",
+      "field": "functions",
+      "grades": [
+        3
+      ],
+      "difficulty": 1,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "関数 y=x² で、x が−3から1まで増えるときの変化の割合は（1）です。",
+      "blanks": [
+        [
+          "-2"
+        ]
+      ],
+      "explanation": "y は9から1になり、変化量は1−9=−8。x の変化量は1−(−3)=4なので、変化の割合は−8÷4=−2です。"
     }
   ],
   "notes": "Ver.0.44: 静岡地区5教科の品質監査対応。無効な短答・弱い複数選択・重複を整理し、本文/表/記述を用いたオリジナル問題を追加。表示時の選択肢シャッフル等はアプリ側で対応。 Exact duplicate prompts in the Shizuoka 5-subject scope were de-duplicated, preferring stimulus-based/higher-order items. Removed 320 generic/repetitive publisher-template questions from the Shizuoka scope for replacement with source-based original practice. Removed 101 remaining generic material-outline prompts for Shizuoka Japanese/English. Added a curated set of original Shizuoka-exam-style reading, writing, data, experiment, graph, reasoning and proof questions across the five core subjects. Ver.0.44.1: A-priority correctness fixes: passage/answer consistency, reorder duplicate-token grading support in app, shuffle-safe explanations, fixed-order labeled choices, grade alignment, and invalid alternative-answer cleanup. Ver.0.44.2: unified G1 English stimulus, removed Grade prefixes, balanced newly introduced distractor lengths, and added regression checks for stimulus consistency/Grade prefixes/answer-length imbalance. Ver.0.44.3: resolved answer-length warnings with passage-specific distractors, refined G1 English reading/writing, and moved reorder grading into a shared runtime/test module. Ver.0.44.4: replaced elimination-cue distractors in Shizuoka core questions, refined G1 English reading/writing, and promoted distractor-cue regression checks to CI errors. Ver.0.44.5: resolved the remaining ambiguous item, replaced weak or ungrammatical distractors, removed eight semantic duplicates in the Shizuoka scope, removed Unit-name leakage from English passages, and expanded regression checks for cue words and duplicated content. Ver.0.44.6: removed additional semantic duplicates, fixed grade-inappropriate English, strengthened distractors/proof, replaced the linear-function bar chart with a table, diversified multi-select answer counts, and prepared written-response mock-exam support. Ver.0.44.7: fixed subject-scoped exam-plan unit matching via shared ExamScope helper, added cross-subject regression tests, revised grade-1 Unit 1 English to use only early-course expressions, removed 10 explicitly identified semantic duplicates, and refined a modern-society definition prompt."

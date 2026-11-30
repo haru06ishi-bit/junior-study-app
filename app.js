@@ -1,4 +1,4 @@
-const APP_VERSION='0.47.7';
+const APP_VERSION='0.47.8';
 function formatDataVersion(base){
  const versions=(window.QUESTION_SUPPLEMENTS||[]).map(s=>s.version);
  return `アプリ ${APP_VERSION} / 単元 ${state.curriculum.version} / 問題 ${base} + 補充${versions.length}件（最新 ${versions.at(-1)||'なし'}）`;
@@ -800,10 +800,13 @@ function renderRecallAnswer(area,q){
  const note=document.createElement('p');note.className='answer-instruction';note.textContent=retry?'ヒントなしで、もう一度思い出してみよう。':(q.type==='choice'?'選択肢を見る前に、まず自分で思い出して書いてみよう。':'まず何も見ずに思い出して書いてみよう。');area.append(note);
  const hintBox=document.createElement('div');hintBox.className='recall-hint';hintBox.hidden=true;hintBox.setAttribute('aria-live','polite');
  const msg=document.createElement('p');msg.className='recall-message';msg.setAttribute('aria-live','polite');
- const count=q.type==='fill'?RecallLadder.primaryAnswers(q).length:1;const inputs=[];
+ const isFill=q.type==='fill';
+ const count=isFill?RecallLadder.primaryAnswers(q).length:1;const inputs=[];
+ if(isFill)note.textContent='問題文の【空欄】と同じ番号の欄に入力してください。';
+ if(!retry&&steps.length)note.textContent+=' 思い出せないときはヒントを使えます。';
  for(let i=0;i<count;i++){
-  const input=document.createElement('input');input.type='text';input.className='answer-input';input.autocomplete='off';input.placeholder=count>1?`空欄 ${i+1}`:'思い出した答えを入力';
-  if(count>1){const label=document.createElement('label');label.className='fill-label';label.innerHTML=`<span>（${i+1}）</span>`;label.append(input);area.append(label)}else area.append(input);
+  const input=document.createElement('input');input.type='text';input.className='answer-input';input.autocomplete='off';input.placeholder=isFill?`空欄 ${i+1}`:'思い出した答えを入力';
+  if(isFill){const label=document.createElement('label');label.className='fill-label';label.innerHTML=`<span>空欄${i+1}</span>`;label.append(input);area.append(label)}else area.append(input);
   inputs.push(input);
  }
  const actions=document.createElement('div');actions.className='recall-actions';
@@ -815,7 +818,13 @@ function renderRecallAnswer(area,q){
  const showHint=()=>{if(st.hintsUsed>=steps.length)return false;st.hintsUsed++;hintBox.hidden=false;hintBox.innerHTML=steps.slice(0,st.hintsUsed).map((t,i)=>`<p>ヒント${i+1}：${escapeHtml(t)}</p>`).join('');if(st.hintsUsed>=steps.length)hintBtn.hidden=true;return true;};
  const lockInputs=()=>{inputs.forEach(x=>x.disabled=true);submit.disabled=true;hintBtn.disabled=true;};
  const showChoices=()=>{
-  if(st.choicesShown)return;st.choicesShown=true;lockInputs();choiceBtn.hidden=true;msg.textContent='選択肢から選んでください。';
+  if(st.choicesShown)return;
+  st.choicesShown=true;
+  lockInputs();
+  actions.hidden=true;
+  inputs[0].hidden=true;
+  note.textContent='選択肢から答えを選んでください。';
+  msg.textContent='';
   shuffledIndexedChoices(q).forEach(({text,index})=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=text;b.dataset.originalIndex=String(index);
    b.onclick=()=>{const correct=index===q.answer;choiceArea.querySelectorAll('.answer-btn').forEach(x=>{x.disabled=true;if(Number(x.dataset.originalIndex)===Number(q.answer))x.classList.add('correct');if(x===b&&!correct)x.classList.add('wrong')});finishAnswer(correct,false,'',{assist:correct?'choice':'none'})};
    choiceArea.append(b)});
@@ -833,7 +842,10 @@ function renderRecallAnswer(area,q){
  };
  submit.onclick=()=>{
   const values=inputs.map(x=>x.value);
-  if(values.every(v=>!String(v).trim())){msg.textContent='答えを入力するか、「ヒントを見る」「わからない」を使ってください。';return;}
+  if(values.every(v=>!String(v).trim())){
+   msg.textContent=!hintBtn.hidden?'答えを入力するか、「ヒントを見る」を押してください。':!choiceBtn.hidden?'答えを入力するか、「選択肢を見る」を押してください。':'答えを入力するか、「わからない」を押してください。';
+   return;
+  }
   st.typed.push(values);
   if(RecallLadder.matchesRecall(q,values)){lockInputs();choiceBtn.disabled=true;finishAnswer(true,false,'',{assist:st.hintsUsed?'hint':'free'});return;}
   if(retry){selfJudge(values);return;}
@@ -841,10 +853,9 @@ function renderRecallAnswer(area,q){
   if(q.type==='choice'){showChoices();return;}
   selfJudge(values);
  };
- hintBtn.onclick=()=>{showHint();inputs[0]?.focus();};
+ hintBtn.onclick=()=>{if(showHint())msg.textContent='';};
  choiceBtn.onclick=showChoices;
  inputs.forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inputs.length===1){e.preventDefault();submit.click()}}));
- setTimeout(()=>inputs[0]?.focus(),0);
 }
 function formatCorrectAnswer(q){
  if(q.type==='choice')return q.choices?.[q.answer]??'';
@@ -985,7 +996,7 @@ function loadCustomQuestions(){
 }
 function saveCustomQuestions(items){storeWrite('customQuestions',JSON.stringify(items));refreshQuestionBank();}
 function refreshQuestionBank(){state.questionBank=[...state.builtInQuestions,...loadCustomQuestions()];}
-function normalizeText(v){return String(v??'').normalize('NFKC').trim().replace(/[’‘]/g,"'").replace(/\.+$/,'').replace(/\s+/g,'').toLowerCase();}
+function normalizeText(v){return String(v??'').normalize('NFKC').trim().replace(/−/g,'-').replace(/[’‘]/g,"'").replace(/\.+$/,'').replace(/\s+/g,'').toLowerCase();}
 function acceptedTextAnswers(q){return (q.answers?.length?q.answers:[q.answerText]).filter(Boolean);}
 function getMissedPool(){
  const missed=storeRead('missedQuestions');
@@ -1367,6 +1378,25 @@ function renderEntranceResult(){
  result.hidden=false;
 }
 
+function entrancePracticeLimits(latest){
+ const recent=[...latest.entries()].sort((a,b)=>b[1].at-a[1].at);
+ const questions=new Map(state.builtInQuestions.map(q=>[q.id,q.subject]));
+ const evidence=ENTRANCE_SUBJECTS.map(subject=>{
+  const attempts=recent.filter(([id])=>questions.get(id)===subject).slice(0,12);
+  return attempts.length>=3?attempts.filter(([,answer])=>answer.correct).length/attempts.length:null;
+ });
+ const limits=[8,8,4];
+ if(evidence.includes(null))return limits;
+ const weaker=evidence.indexOf(Math.min(...evidence));
+ const stronger=evidence.reduce((best,rate,index)=>
+  index!==weaker&&limits[index]>4&&(best<0||rate>evidence[best])?index:best,-1);
+ if(stronger<0||evidence[stronger]-evidence[weaker]<0.25)return limits;
+ const shift=Math.min(3,limits[stronger]-4,Math.floor((evidence[stronger]-evidence[weaker])*8));
+ limits[stronger]-=shift;
+ limits[weaker]+=shift;
+ return limits;
+}
+
 function startEntrancePractice(){
  const history=studyHistory();
  const latest=new Map();
@@ -1377,9 +1407,10 @@ function startEntrancePractice(){
    if(!prior||at>=prior.at)latest.set(answer.questionId,{at,correct:answer.correct});
   }
  }
+ const limits=entrancePracticeLimits(latest);
  const missed=new Map(storeRead('missedQuestions').map(entry=>[entry.questionId,entry]));
  const sets=ENTRANCE_SUBJECTS.map((subject,index)=>{
-  const limit=index===2?4:8;
+  const limit=limits[index];
   const pool=smartQuestionOrder(state.builtInQuestions.filter(q=>
    q.subject===subject&&matchesSelectedTextbook(q)&&q.type!=='text'
   ),{entrancePractice:true});
@@ -1388,10 +1419,20 @@ function startEntrancePractice(){
    const answer=latest.get(q.id);
    return entry&&(!answer?.correct||Date.parse(entry.lastAt)>answer.at);
   };
-  const retry=pool.filter(needsRetry).slice(0,index===2?2:3);
-  const other=pool.filter(q=>!needsRetry(q));
-  const selected=new Set([...retry,...other].map(q=>q.id));
-  return [...retry,...other,...pool.filter(q=>!selected.has(q.id))].slice(0,limit);
+  const used=new Set(),questions=[];
+  const take=(candidates,count)=>{
+   for(const q of candidates){
+    if(questions.length>=count)break;
+    const key=JSON.stringify([q.type,q.question.replace(/\s+/g,''),q.passage,q.table,q.figure,q.choices]);
+    if(used.has(key))continue;
+    used.add(key);
+    questions.push(q);
+   }
+  };
+  take(pool.filter(needsRetry),Math.floor(limit/2));
+  take(pool.filter(q=>!needsRetry(q)),limit);
+  take(pool,limit);
+  return questions;
  });
  const session=[];
  for(let index=0;index<Math.max(...sets.map(set=>set.length));index++){

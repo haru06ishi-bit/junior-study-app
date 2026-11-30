@@ -87,6 +87,21 @@ async function run(browser, width) {
     await page.click('[data-action=entrancePractice]');
     assert.equal(await page.locator('#quizProgress').textContent(), '1 / 20');
     assert.equal(await page.evaluate(() => state.session[0].id), questions[0].id);
+    await page.evaluate(() => {
+      const at = new Date().toISOString();
+      const questionIds = state.builtInQuestions.filter(q => q.subject === 'math').slice(0,6).map(q => q.id);
+      const history = studyHistory();
+      history.push({at,questionIds,answerResults:questionIds.map(questionId=>({questionId,correct:false,answeredAt:at}))});
+      storeWrite('studyHistory',JSON.stringify(history));
+      goHome();
+    });
+    await page.click('[data-action=entrancePractice]');
+    const adaptive = await page.evaluate(() => state.session.reduce((totals,q)=>{
+      totals[q.subject]=(totals[q.subject]||0)+1;
+      return totals;
+    },{}));
+    assert.deepEqual(adaptive,{japanese:8,english:5,math:7});
+
     assert.deepEqual(errors, []);
     console.log(`PASS entrance diagnosis, practice, persistence and layout at ${width}px`);
   } finally {

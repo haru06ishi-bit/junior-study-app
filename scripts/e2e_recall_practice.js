@@ -70,7 +70,6 @@ async function run(width){
   assert(stored.rec>0,'recall records saved');assert.equal(stored.h.recall,true);assert.equal(stored.h.total,10);assert.equal(stored.h.answerResults.length,10);
   assert(stored.h.answerResults.some(a=>a.assist==='hint'&&a.recallMode),'assist recorded');
   assert(stored.h.retryResults.length>=1,'retry results stored separately');
-  // 学習記録
   // もう一度挑戦：再挑戦用のコピーが残らない（監査指摘2）
   await page.click('#retryQuiz');
   const again=await page.evaluate(()=>({copies:state.session.filter(q=>q.__retryOf).length,len:state.session.length,retry:(state.retryAnswers||[]).length}));
@@ -83,6 +82,50 @@ async function run(width){
   assert.match(await page.locator('#feedback strong').textContent(),/自己判定/);
   const rec=await page.evaluate(()=>{const q=state.session[state.index];return JSON.parse(localStorage.getItem('recallRecords'))[q.id]});
   assert.notEqual(rec.lastAssist,'free','self-judged answer is not counted as unaided');
+  // 実際の情報社会の問題と、全く書けない場合の選択肢への導線を固定データで検証。
+  const begin = async type => page.evaluate(kind => {
+    const q = kind === 'fill' ? state.builtInQuestions.find(item => item.id === 'v032_so_ms_fill_02')
+      : state.builtInQuestions.find(item => item.subject === 'social' && item.type === 'choice' && RecallLadder.hintSteps(item).length);
+    state.session = [q];
+    state.index = 0;
+    state.score = 0;
+    state.answers = [];
+    state.subject = 'social';
+    state.sessionContext = {mode:'quiz',recall:true};
+    resetRecallSessionState();
+    showView('playView');
+    renderQuestion();
+  }, type);
+  const screenshot = name => page.screenshot({path:path.join(process.env.E2E_SHOT_DIR||require('node:os').tmpdir(),`${name}-${width}.png`)});
+  for (const alias of ['情報','情報化']) {
+    await begin('fill');
+    assert.match(await page.locator('#questionText').textContent(), /【空欄1】社会/);
+    const input = page.getByRole('textbox',{name:'空欄1'});
+    assert(await input.isVisible());
+    assert.equal(await input.evaluate(element => document.activeElement === element),false,'input should not open the mobile keyboard on entry');
+    if(alias==='情報化') await screenshot('information-society-fill');
+    await input.fill(alias);
+    await page.getByRole('button',{name:'答える',exact:true}).click();
+    assert.match(await page.locator('#feedback strong').textContent(),/自力で思い出せた/);
+  }
+  await begin('choice');
+  await page.getByRole('button',{name:'答える',exact:true}).click();
+  assert.match(await page.locator('.recall-message').textContent(), /ヒント/i);
+  await page.getByRole('button',{name:'ヒントを見る',exact:true}).click();
+  assert(await page.locator('.recall-hint').isVisible());
+  assert.equal(await page.locator('.recall-message').textContent(),'');
+  await screenshot('recall-hint');
+  await page.getByRole('button',{name:'選択肢を見る',exact:true}).click();
+  assert((await page.locator('.recall-choices .answer-btn').count())>1);
+  assert.equal(await page.getByRole('button',{name:'答える',exact:true}).isVisible(),false);
+  await screenshot('recall-choices');
+  await page.locator('.recall-choices .answer-btn').filter({hasNotText:await page.evaluate(()=>RecallLadder.correctChoiceText(state.session[state.index]))}).first().click();
+  assert.match(await page.locator('#feedback').textContent(), /復習しよう/);
+  await page.click('#nextQuestion');
+  assert.match(await page.locator('#quizProgress').textContent(), /ヒントなしで再挑戦/);
+  await page.click('#dontKnow');
+  await page.click('#nextQuestion');
+  assert.equal(await page.locator('#resultView.active').count(),1);
   await page.evaluate(()=>goHome());await page.click('[data-action=stats]');
   assert.match(await page.locator('#recallStats').textContent(),/自力で正解 \d+問/);
   // バックアップに含まれる

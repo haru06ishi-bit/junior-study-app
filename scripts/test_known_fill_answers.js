@@ -15,6 +15,7 @@ const ctx={};vm.runInNewContext(normalizer,ctx);
 assert.equal(ctx.normalizeText(' STUDY. '),ctx.normalizeText('study'));
 assert.equal(ctx.normalizeText('ｄｏｎ’ｔ.'),ctx.normalizeText("don't"));
 assert.notEqual(ctx.normalizeText('3.14'),ctx.normalizeText('314'));
+assert.equal(ctx.normalizeText('−4'),ctx.normalizeText('-4'));
 assert.notEqual(ctx.normalizeText('were'),ctx.normalizeText('where'));
 let fillCount=0;
 for(const q of j.questions.filter(q=>q.subject==='english'&&q.type==='fill')){

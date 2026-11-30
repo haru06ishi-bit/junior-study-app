@@ -1,4 +1,4 @@
-const APP_VERSION='0.47.6';
+const APP_VERSION='0.47.7';
 function formatDataVersion(base){
  const versions=(window.QUESTION_SUPPLEMENTS||[]).map(s=>s.version);
  return `アプリ ${APP_VERSION} / 単元 ${state.curriculum.version} / 問題 ${base} + 補充${versions.length}件（最新 ${versions.at(-1)||'なし'}）`;
@@ -278,6 +278,9 @@ let importedObjectUrls=[];
 
 function showView(id){
   views.forEach(v=>v.classList.toggle('active',v.id===id));
+  if(id==='resultView'&&state.sessionContext?.mode!=='entranceDiagnostic'){
+   document.getElementById('entranceResult').hidden=true;
+  }
   document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -290,6 +293,8 @@ function handleAction(action){
  if(action==='quiz'){showView('quizView');renderQuiz();}
  else if(action==='exam'){openExamPlans();}
  else if(action==='daily'){startDailyStudy();}
+ else if(action==='entranceDiagnostic'){startEntranceDiagnostic();}
+ else if(action==='entrancePractice'){startEntrancePractice();}
  else if(action==='import'){showView('importView');}
  else if(action==='review'){openReview();}
  else if(action==='stats'){openStats();}
@@ -600,7 +605,7 @@ function unitAccuracyMap(){
  for(const h of studyHistory())for(const a of h.answerResults||[]){const q=qmap.get(a.questionId);if(!q)continue;const key=`${q.subject}/${q.unit}`;const x=groups.get(key)||{total:0,correct:0};x.total++;if(a.correct)x.correct++;groups.set(key,x);}
  const out=new Map();for(const [k,x] of groups)out.set(k,x.total?x.correct/x.total:null);return out;
 }
-function smartQuestionOrder(pool){
+function smartQuestionOrder(pool,{entrancePractice=false}={}){
  const attempts=questionAttemptStats(), mastery=unitAccuracyMap(),japaneseStreaks=japaneseCorrectStreaks(),japanesePrefs=loadJapaneseLearningPrefs();
  const missed=new Map((storeRead('missedQuestions')||[]).map(x=>[x.questionId,x]));
  const now=Date.now();const recallRecords=loadRecallRecords();
@@ -608,8 +613,9 @@ function smartQuestionOrder(pool){
   const st=attempts.get(q.id)||{attempts:0,correct:0,lastAt:null};const acc=mastery.get(`${q.subject}/${q.unit}`);
   const target=q.subject==='japanese'?japaneseDifficultyTarget(acc,japaneseStreaks.get(`${q.subject}/${q.unit}`)||0,japanesePrefs.hardStart):(acc==null?1:acc<0.6?1:acc<0.8?2:3);const diff=questionDifficulty(q);
   let score=0;
-  if(missed.has(q.id))score+=58+Math.min(12,(missed.get(q.id).count||1)*2);
+  if(!entrancePractice&&missed.has(q.id))score+=58+Math.min(12,(missed.get(q.id).count||1)*2);
   if(!st.attempts)score+=42;
+  if(entrancePractice&&acc!=null&&acc<0.6)score+=10;
   score+=Math.max(0,14-Math.abs(diff-target)*7);
   if(st.lastAt){const days=Math.max(0,(now-new Date(st.lastAt).getTime())/86400000);score+=Math.min(18,days);if(days<1)score-=38;else if(days<3)score-=20;else if(days<7)score-=8;}
   score-=Math.min(12,st.attempts*2);
@@ -751,7 +757,7 @@ function finishAnswer(correct,dontKnow=false,answerLabel='',meta={}){
  if(queued)notes.push('少しあとで、ヒントなしでもう一度出題します。');
  if(correct&&record&&RecallLadder.isImproved(record)&&removeMissedQuestion(q.id))notes.push('別の日にも自力で正解できたので「苦手を復習」から外しました。');
  notes.forEach(t=>{const p=document.createElement('p');p.className='recall-note';p.textContent=t;fb.append(p)});
- appendAiExplanationControl(fb,q);
+ if(!state.sessionContext?.mode?.startsWith('entrance'))appendAiExplanationControl(fb,q);
  document.getElementById('nextQuestion').hidden=false;if(!correct)saveMissed(q,dontKnow);
 }
 function feedbackHeadline(correct,assist,recall){
@@ -927,14 +933,26 @@ function gradeAnswer(answer,button=null,dontKnow=false){const q=state.session[st
 function saveMissed(q,dontKnow){const arr=storeRead('missedQuestions');const old=arr.find(x=>x.questionId===q.id);if(old){old.count=(old.count||1)+1;old.lastAt=new Date().toISOString();old.dontKnow=old.dontKnow||dontKnow}else arr.push({questionId:q.id,count:1,lastAt:new Date().toISOString(),dontKnow});storeWrite('missedQuestions',JSON.stringify(arr));}
 document.getElementById('dontKnow').onclick=()=>{if(state.sessionContext?.mode==='mockExam')submitMockAnswer({dontKnow:true});else gradeAnswer(null,null,true)};
 document.getElementById('nextQuestion').onclick=()=>{state.index++;renderQuestion()};
-document.getElementById('quitQuiz').onclick=()=>{const label=state.sessionContext?.mode==='mockExam'?'模擬テスト':'小テスト';if(confirm(`この${label}を終了しますか？`))goHome()};
+document.getElementById('quitQuiz').onclick=()=>{const label=modeLabel(state.sessionContext?.mode);if(confirm(`この${label}を終了しますか？`))goHome()};
 function finishQuiz(){
  if(state.sessionContext?.mode==='mockExam'){finishMockExam(false);return;}
  document.getElementById('mockResultDetails').hidden=true;
  document.getElementById('resultEyebrow').textContent=state.sessionContext?.mode==='mockReview'?'模擬テスト復習完了':'小テスト完了';document.getElementById('retryQuiz').textContent='もう一度挑戦';document.getElementById('backHomeResult').textContent='ホームへ戻る';
  const primary=state.session.filter(q=>!q.__retryOf);const total=primary.length;const rate=total?Math.round(state.score/total*100):0;
- document.getElementById('resultScore').textContent=`${state.score} / ${total}`;document.getElementById('resultRate').textContent=`正答率 ${rate}%`;renderRecallResultSummary();
- const history=storeRead('studyHistory');history.push({at:new Date().toISOString(),grade:state.grade,subject:state.subject,total,score:state.score,rate,mode:state.sessionContext?.mode||'quiz',examId:state.sessionContext?.examId||null,materials:state.sessionContext?.materials||[],textbookYear:state.sessionContext?.textbookYear||null,questionIds:primary.map(q=>q.id),answerResults:state.answers.map(a=>({questionId:a.questionId,correct:!!a.correct,dontKnow:!!a.dontKnow,answeredAt:a.answeredAt,...(a.assist?{assist:a.assist}:{}),...(a.recallMode?{recallMode:true}:{}),...(a.selfJudged?{selfJudged:true}:{})})),...(state.sessionContext?.recall?{recall:true,retryResults:(state.retryAnswers||[]).map(a=>({questionId:a.questionId,correct:!!a.correct,assist:a.assist,answeredAt:a.answeredAt}))}:{})});storeWrite('studyHistory',JSON.stringify(history.slice(-300)));
+ const mode=state.sessionContext?.mode;
+ const durationSeconds=mode?.startsWith('entrance')
+  ?Math.floor((performance.now()-state.sessionContext.startedAt)/1000)
+  :null;
+ if(mode==='entranceDiagnostic'){
+  document.getElementById('resultEyebrow').textContent='基礎診断完了';
+  document.getElementById('retryQuiz').textContent='3教科の復習を始める';
+  renderEntranceResult();
+ }else if(mode==='entrancePractice'){
+  document.getElementById('resultEyebrow').textContent='3教科の復習完了';
+  document.getElementById('retryQuiz').textContent='次の復習問題へ';
+ }
+ document.getElementById('resultScore').textContent=`${state.score} / ${total}`;document.getElementById('resultRate').textContent=`正答率 ${rate}%${durationSeconds===null?'':`・経過 ${Math.floor(durationSeconds/60)}分${durationSeconds%60}秒`}`;renderRecallResultSummary();
+ const history=storeRead('studyHistory');history.push({at:new Date().toISOString(),grade:durationSeconds===null?state.grade:null,subject:state.subject,total,score:state.score,rate,...(durationSeconds===null?{}:{durationSeconds}),mode:state.sessionContext?.mode||'quiz',examId:state.sessionContext?.examId||null,materials:state.sessionContext?.materials||[],textbookYear:state.sessionContext?.textbookYear||null,questionIds:primary.map(q=>q.id),answerResults:state.answers.map(a=>({questionId:a.questionId,correct:!!a.correct,dontKnow:!!a.dontKnow,answeredAt:a.answeredAt,...(a.assist?{assist:a.assist}:{}),...(a.recallMode?{recallMode:true}:{}),...(a.selfJudged?{selfJudged:true}:{})})),...(state.sessionContext?.recall?{recall:true,retryResults:(state.retryAnswers||[]).map(a=>({questionId:a.questionId,correct:!!a.correct,assist:a.assist,answeredAt:a.answeredAt}))}:{})});storeWrite('studyHistory',JSON.stringify(history.slice(-300)));
  if(state.sessionContext?.examId){const logs=loadExamStudyLogs();logs.push({id:crypto.randomUUID?.()||String(Date.now()),examId:state.sessionContext.examId,at:new Date().toISOString(),questionIds:primary.map(q=>q.id),score:state.score,total,rate});storeWrite('examStudyLogs',JSON.stringify(logs.slice(-300)));}
  updateStreak();showView('resultView');
 }
@@ -961,7 +979,7 @@ function renderRecallStats(){
 }
 function updateStreak(){const today=new Date().toISOString().slice(0,10);const last=storeRead('lastStudyDate');let streak=Number(storeRead('streakDays')||0);if(last!==today){const y=new Date();y.setDate(y.getDate()-1);streak=last===y.toISOString().slice(0,10)?streak+1:1;storeWrite('lastStudyDate',today);storeWrite('streakDays',streak)}document.getElementById('streakDays').textContent=streak;renderDailyPlanPreview();}
 document.getElementById('backHomeResult').onclick=()=>{if(state.sessionContext?.mode==='mockExamHistory'){openStats();return;}goHome();};
-document.getElementById('retryQuiz').onclick=()=>{if(state.sessionContext?.mode==='mockExam'||state.sessionContext?.mode==='mockExamHistory'){const id=state.sessionContext?.resultId||state.mockExam.lastResultId;if(id){startMockExamRetry(id);return;}openMockExamSetup(state.sessionContext?.examId);return;}state.index=0;state.score=0;state.answers=[];state.session=state.session.filter(q=>!q.__retryOf).sort(()=>Math.random()-.5);resetRecallSessionState();showView('playView');renderQuestion()};
+document.getElementById('retryQuiz').onclick=()=>{if(state.sessionContext?.mode?.startsWith('entrance')){startEntrancePractice();return;}if(state.sessionContext?.mode==='mockExam'||state.sessionContext?.mode==='mockExamHistory'){const id=state.sessionContext?.resultId||state.mockExam.lastResultId;if(id){startMockExamRetry(id);return;}openMockExamSetup(state.sessionContext?.examId);return;}state.index=0;state.score=0;state.answers=[];state.session=state.session.filter(q=>!q.__retryOf).sort(()=>Math.random()-.5);resetRecallSessionState();showView('playView');renderQuestion()};
 function loadCustomQuestions(){
  try{return storeRead('customQuestions')}catch{return []}
 }
@@ -1285,6 +1303,107 @@ function buildDailySession(count=20){
  const stats={missed:session.filter(q=>missedIds.has(q.id)).length,unseen:session.filter(q=>!missedIds.has(q.id)&&!seen.has(q.id)).length,review:session.filter(q=>!missedIds.has(q.id)&&seen.has(q.id)).length};
  return{plan,session,stats};
 }
+const ENTRANCE_SUBJECTS=['japanese','english','math'];
+
+function startEntranceSession(session,mode){
+ state.session=session;
+ state.index=0;
+ state.score=0;
+ state.answers=[];
+ state.subject=null;
+ resetRecallSessionState();
+ state.sessionContext={mode,startedAt:performance.now()};
+ showView('playView');
+ renderQuestion();
+}
+
+function startEntranceDiagnostic(){
+ const session=[];
+ const usedIds=new Set(),usedUnits=new Set(),usedPassages=new Set();
+ const pool=shuffleCopy(state.builtInQuestions.filter(q=>
+  ENTRANCE_SUBJECTS.includes(q.subject)&&matchesSelectedTextbook(q)&&
+  ['choice','fill','word'].includes(q.type)&&questionDifficulty(q)<=2
+ ));
+ for(const subject of ENTRANCE_SUBJECTS){
+  for(const grade of [1,2,3]){
+   for(const difficulty of [1,2]){
+    const eligible=pool.filter(q=>q.subject===subject&&q.grades.includes(grade)&&
+     !usedIds.has(q.id)&&!usedPassages.has(q.passage));
+    const reading=grade===3&&difficulty===2&&subject!=='math'
+     ?eligible.find(q=>q.passage&&questionDifficulty(q)===2)
+     :null;
+    const question=reading||eligible.find(q=>!usedUnits.has(`${subject}/${q.unit}`)&&questionDifficulty(q)===difficulty)||
+      eligible.find(q=>questionDifficulty(q)===difficulty)||eligible[0];
+    if(!question){
+     showAppNotice('診断に必要な問題を読み込めませんでした。ページを再読み込みしてください。','error');
+     return;
+    }
+    session.push(question);
+    usedIds.add(question.id);
+    if(question.passage)usedPassages.add(question.passage);
+    usedUnits.add(`${subject}/${question.unit}`);
+   }
+  }
+ }
+ startEntranceSession(session,'entranceDiagnostic');
+}
+
+function renderEntranceResult(){
+ const result=document.getElementById('entranceResult');
+ const answers=new Map(state.answers.map(a=>[a.questionId,a]));
+ result.replaceChildren();
+ for(const subject of ENTRANCE_SUBJECTS){
+  const questions=state.session.filter(q=>q.subject===subject);
+  const missed=questions.filter(q=>!answers.get(q.id)?.correct);
+  const units=[...new Set(missed.map(q=>statsUnitInfo(q)?.unit.name||q.unit))];
+  const row=document.createElement('span');
+  row.textContent=`${statsSubjectName(subject)} ${questions.length-missed.length}/${questions.length}問正解${units.length?` ／ 要復習：${units.join('・')}`:''}`;
+  result.append(row);
+ }
+ const note=document.createElement('span');
+ note.className='help';
+ note.textContent='この18問の結果です。解いていない単元の理解度は分かりません。';
+ result.append(note);
+ result.hidden=false;
+}
+
+function startEntrancePractice(){
+ const history=studyHistory();
+ const latest=new Map();
+ for(const record of history){
+  for(const answer of record.answerResults||[]){
+   const at=Date.parse(answer.answeredAt||record.at);
+   const prior=latest.get(answer.questionId);
+   if(!prior||at>=prior.at)latest.set(answer.questionId,{at,correct:answer.correct});
+  }
+ }
+ const missed=new Map(storeRead('missedQuestions').map(entry=>[entry.questionId,entry]));
+ const sets=ENTRANCE_SUBJECTS.map((subject,index)=>{
+  const limit=index===2?4:8;
+  const pool=smartQuestionOrder(state.builtInQuestions.filter(q=>
+   q.subject===subject&&matchesSelectedTextbook(q)&&q.type!=='text'
+  ),{entrancePractice:true});
+  const needsRetry=q=>{
+   const entry=missed.get(q.id);
+   const answer=latest.get(q.id);
+   return entry&&(!answer?.correct||Date.parse(entry.lastAt)>answer.at);
+  };
+  const retry=pool.filter(needsRetry).slice(0,index===2?2:3);
+  const other=pool.filter(q=>!needsRetry(q));
+  const selected=new Set([...retry,...other].map(q=>q.id));
+  return [...retry,...other,...pool.filter(q=>!selected.has(q.id))].slice(0,limit);
+ });
+ const session=[];
+ for(let index=0;index<Math.max(...sets.map(set=>set.length));index++){
+  for(const set of sets)if(set[index])session.push(set[index]);
+ }
+ if(!session.length){
+  showAppNotice('復習に使える問題を読み込めませんでした。','error');
+  return;
+ }
+ startEntranceSession(session,'entrancePractice');
+}
+
 function todayStudyCount(){const today=dateOnlyLocal();return studyHistory().filter(h=>dateOnlyLocal(new Date(h.at))===today).reduce((sum,h)=>sum+(Number(h.total)||0),0)}
 function renderDailyPlanPreview(){
  const card=document.getElementById('dailyPlanCard');if(!card||!state.curriculum||!state.questionBank.length)return;const built=buildDailySession(20);const {plan,session,stats}=built;
@@ -1326,7 +1445,7 @@ function aggregateSubjectStats(){
  }
  return result;
 }
-function modeLabel(mode){return({quiz:'小テスト',review:'苦手復習',exam:'定期テスト',daily:'今日の30分',mockExam:'模擬テスト',mockReview:'模擬テスト復習'})[mode]||'学習';}
+function modeLabel(mode){return({quiz:'小テスト',review:'苦手復習',exam:'定期テスト',daily:'今日の30分',entranceDiagnostic:'基礎診断',entrancePractice:'入試の基礎復習',mockExam:'模擬テスト',mockReview:'模擬テスト復習'})[mode]||'学習';}
 function formatStudyDate(iso){const d=new Date(iso);if(Number.isNaN(d.getTime()))return'';return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
 function renderStatsDashboard(){
  if(!state.curriculum)return;

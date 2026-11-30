@@ -22,7 +22,7 @@ for(const q of j.questions.filter(q=>q.subject==='english'&&q.type==='fill')){
   assert.equal((q.question.split('日本語：')[0].match(/（\d+）/g)||[]).length>=q.blanks.length,true);
   fillCount++;
 }
-assert.equal(fillCount,201,'all existing English fill prompts audited');
+assert.equal(fillCount,202,'all existing English fill prompts audited');
 const accepts=(id,word)=>byId(id).blanks[0].some(a=>ctx.normalizeText(a)===ctx.normalizeText(word));
 for(const [id,words] of [
   ['v035_en_sanseido_g2_03_2',['study','learn.']],

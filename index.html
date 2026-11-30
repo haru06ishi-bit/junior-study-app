@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" />
   <title>30分スタディ</title>
-  <link rel="stylesheet" href="style.css?v=0.47.6" />
+  <link rel="stylesheet" href="style.css?v=0.47.7" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin />
@@ -61,6 +61,13 @@
           <p class="help">アプリのように1タップで起動できます。通知機能は使用しません。</p>
         </div>
         <button id="installApp" class="primary" type="button">ホーム画面に追加</button>
+      </section>
+
+      <section class="step-card" aria-labelledby="entranceHeading">
+        <h2 id="entranceHeading">高校入試の基礎対策</h2>
+        <p class="help">中1〜中3の国語・英語・数学を各6問で確認します。</p>
+        <button class="primary" data-action="entranceDiagnostic">3教科の基礎診断</button>
+        <button class="secondary wide" data-action="entrancePractice">3教科の復習（30分目安）</button>
       </section>
 
       <div class="mode-grid">
@@ -320,6 +327,7 @@
         <p id="resultEyebrow" class="eyebrow">小テスト完了</p>
         <h2 id="resultScore">0 / 0</h2>
         <p id="resultRate" class="result-rate">正答率 0%</p>
+        <div id="entranceResult" class="result-recall" hidden></div>
         <p id="resultRecall" class="result-recall" hidden></p>
         <p class="help">間違えた問題は「苦手を復習」からもう一度解けます。</p><div id="mockResultDetails" class="mock-result-details" hidden></div>
         <button id="retryQuiz" class="primary" type="button">もう一度挑戦</button>
@@ -540,26 +548,26 @@
   </div>
 
   <canvas id="captureCanvas" hidden></canvas>
-  <script src="data/curriculum.js?v=0.47.6"></script>
-  <script src="data/questions.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0449.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0450.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0451.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0452.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0453.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0454.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0455.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0456.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0457.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0458.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0459.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0460.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0461.js?v=0.47.6"></script>
-  <script src="data/question-supplement-v0464.js?v=0.47.6"></script>
-  <script src="reorder-grading.js?v=0.47.6"></script>
-  <script src="exam-scope.js?v=0.47.6"></script>
-  <script src="recall-ladder.js?v=0.47.6"></script>
-  <script src="storage-guard.js?v=0.47.6"></script>
-  <script src="app.js?v=0.47.6"></script>
+  <script src="data/curriculum.js?v=0.47.7"></script>
+  <script src="data/questions.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0449.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0450.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0451.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0452.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0453.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0454.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0455.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0456.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0457.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0458.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0459.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0460.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0461.js?v=0.47.7"></script>
+  <script src="data/question-supplement-v0464.js?v=0.47.7"></script>
+  <script src="reorder-grading.js?v=0.47.7"></script>
+  <script src="exam-scope.js?v=0.47.7"></script>
+  <script src="recall-ladder.js?v=0.47.7"></script>
+  <script src="storage-guard.js?v=0.47.7"></script>
+  <script src="app.js?v=0.47.7"></script>
 </body>
 </html>

@@ -1888,7 +1888,7 @@
       ],
       "topic": "三平方の定理",
       "type": "choice",
-      "question": "直角三角形の2辺が3cmと4cmのとき斜辺は？",
+      "question": "直角三角形で、直角をはさむ2辺の長さが3cmと4cmのとき、斜辺の長さは？",
       "choices": [
         "5cm",
         "6cm",
@@ -22513,7 +22513,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "直角三角形の2辺が3,4のとき斜辺は（1）。",
+      "question": "直角三角形で、直角をはさむ2辺の長さが3と4のとき、斜辺の長さは（1）。",
       "blanks": [
         [
           "5"
@@ -22557,7 +22557,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "直角三角形の2辺が3,4のとき斜辺は（1）。",
+      "question": "直角三角形で、直角をはさむ2辺の長さが3と4のとき、斜辺の長さは（1）。",
       "blanks": [
         [
           "5"
@@ -22601,7 +22601,7 @@
       "textbookComponent": "main",
       "source": "original-publisher-balance-v036",
       "type": "fill",
-      "question": "直角三角形の2辺が3,4のとき斜辺は（1）。",
+      "question": "直角三角形で、直角をはさむ2辺の長さが3と4のとき、斜辺の長さは（1）。",
       "blanks": [
         [
           "5"
@@ -60994,7 +60994,7 @@
         "The class cleaned the park but did not record the kinds of litter."
       ],
       "answer": 0,
-      "explanation": "本文の出来事や主張と一致する選択肢を、本文の具体的な文を根拠に確認します。",
+      "explanation": "最後の文の we used the record to discuss how to reduce waste が根拠です。生徒たちはごみの種類を記録し、その記録を使って次に何ができるか話し合いました。",
       "source": "shizuoka-exam-style-original-v044"
     },
     {
@@ -61054,13 +61054,13 @@
       "stimulusTitle": "中3 英文読解（オリジナル）",
       "question": "Which statement is supported by the passage?",
       "choices": [
-        "The student council wants to compare evidence before deciding.",
+        "The student council collected data before making a decision.",
         "Most students supported the idea after the first trial event.",
         "The school decided to use reusable cups before collecting the trial data.",
         "The writer thinks reducing plastic waste is more important than comparing other effects."
       ],
       "answer": 0,
-      "explanation": "本文の出来事や主張と一致する選択肢を、本文の具体的な文を根拠に確認します。",
+      "explanation": "第4文の collected data from two trial events before making a decision が根拠です。生徒会は決める前に、2回の試行イベントでデータを集めました。",
       "source": "shizuoka-exam-style-original-v044"
     },
     {
@@ -61084,7 +61084,7 @@
         "Using water to wash cups makes reusable cups a poor choice for school events."
       ],
       "answer": 0,
-      "explanation": "細部ではなく、文章全体を通して共通する内容をまとめます。",
+      "explanation": "使い捨てプラスチックを減らせる可能性がある一方、カップを洗う水と時間が必要です。末文の compare evidence が示すように、複数の影響を証拠で比べて判断することが本文の主張です。",
       "source": "shizuoka-exam-style-original-v044"
     },
     {
@@ -61997,6 +61997,284 @@
       "modelAnswer": "65歳以上人口の割合が上昇している。年金・医療・介護を支える費用や現役世代の負担とのバランスを考える必要がある。",
       "explanation": "資料から読み取れる事実と、それに関連する社会的課題を分けて説明します。",
       "source": "shizuoka-exam-style-original-v044"
+    },
+    {
+      "id": "v0477_ja_kanji_read",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "difficulty": 1,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "word",
+      "question": "「足りない分を【補う】」の【 】の読みを、送り仮名も含めてひらがなで書きなさい。",
+      "explanation": "「補う」は「おぎなう」。不足している分を加えるという意味で、「補足（ほそく）」と同じ漢字です。",
+      "answers": [
+        "おぎなう"
+      ]
+    },
+    {
+      "id": "v0477_ja_kanji_write",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "difficulty": 1,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "word",
+      "question": "「限られた時間を【ゆうこう】に使う」の【 】を漢字二字で書きなさい。",
+      "explanation": "役に立つように時間を使うので「有効」。同じ読みの「友好」は仲がよいことを表します。",
+      "answers": [
+        "有効"
+      ]
+    },
+    {
+      "id": "v0477_ja_sign_evidence",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "expository",
+      "grades": [
+        2,
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "係が矢印を大きくする代わりに案内板を移した直接の根拠は、本文中のどの事実ですか。",
+      "explanation": "「矢印の前を通るより先に、階段の手前で立ち止まっていた」が根拠です。質問が相次いだのは見直しのきっかけで、会場を見つける場面が増えたのは移動後の結果です。",
+      "choices": [
+        "発表会で会場を尋ねる来場者が相次いだ。",
+        "来場者の多くが、矢印の前を通る前に階段の手前で立ち止まった。",
+        "移動後、来場者が自分で会場を見つける場面が増えた。",
+        "係は当初、矢印を大きくしようと考えた。"
+      ],
+      "answer": 1,
+      "stimulusTitle": "案内板を見直す",
+      "passage": "校内発表会で、会場を尋ねる来場者が相次いだ。係は矢印を大きくしようと考えた。ところが、来場者について歩くと、多くは矢印の前を通るより先に、階段の手前で立ち止まっていた。そこで係は、矢印の大きさを変えず、階段の手前へ案内板を移した。翌日は、来場者が自分で会場を見つける場面が増えた。案内を直すときは、作り手が目立つと感じる場所より、見る人が情報を必要とする場所を確かめたい。"
+    },
+    {
+      "id": "v0477_ja_sign_claim",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "expository",
+      "grades": [
+        2,
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "本文全体を通じて筆者が伝えたいことは何ですか。",
+      "explanation": "末文の「見る人が情報を必要とする場所を確かめたい」が筆者の考えです。案内板を階段の手前へ移したのは、その考えの具体例です。",
+      "choices": [
+        "来場者が進む方向ごとに案内板の数を増やす。",
+        "案内の効果を比べる際は発表会の来場者数を調べる。",
+        "案内を改善する際は、見る人がどこで情報を必要とするか調べる。",
+        "会場の場所を尋ねられたときは階段で口頭案内をする。"
+      ],
+      "answer": 2,
+      "stimulusTitle": "案内板を見直す",
+      "passage": "校内発表会で、会場を尋ねる来場者が相次いだ。係は矢印を大きくしようと考えた。ところが、来場者について歩くと、多くは矢印の前を通るより先に、階段の手前で立ち止まっていた。そこで係は、矢印の大きさを変えず、階段の手前へ案内板を移した。翌日は、来場者が自分で会場を見つける場面が増えた。案内を直すときは、作り手が目立つと感じる場所より、見る人が情報を必要とする場所を確かめたい。"
+    },
+    {
+      "id": "v0477_ja_story_pause",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "literature",
+      "grades": [
+        1,
+        2,
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "結びの「手の力を少し抜いた」から読み取れる凛の変化として、最も適切なものを選びなさい。",
+      "explanation": "「今度も先に鳴らしたらどうしよう」が初めの不安を表します。「その息に合わせて待った」あとに手の力を抜いているので、待つ間合いをつかんで緊張が和らいだと読めます。",
+      "stimulusTitle": "演奏の合図",
+      "passage": "合奏の練習で、凛は自分が出す合図を何度も早めてしまった。本番の直前、「今度も先に鳴らしたらどうしよう」と、手にしたばちを握り直した。隣の航は何も言わず、楽譜の休符を指で押さえ、そこからゆっくり息を吸った。凛もその息に合わせて待った。舞台の照明がついたとき、凛はばちを握る手の力を少し抜いた。",
+      "choices": [
+        "失敗を心配していたが、待つ間合いが分かり緊張が和らいだ。",
+        "合図の順序を忘れたが、照明を見て思い出した。",
+        "航に合図を任せることにして、自分は演奏をやめた。",
+        "練習でうまくできたので、本番にも最初から自信があった。"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "v0477_ja_classics_bridge",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "classics",
+      "grades": [
+        2,
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "旅人が上流の橋へ向かった理由として最も適切なものを選びなさい。",
+      "explanation": "「橋を渡らむとする」は、橋を渡ろうとすることです。里の人の「昨夜の雨にて、橋の板落ちたり」を聞き、別の橋に向かっています。",
+      "stimulusTitle": "橋の手前（練習用の創作古文）",
+      "passage": "旅人、川のほとりに至りぬ。橋を渡らむとするに、里の人、「昨夜の雨にて、橋の板落ちたり」と言ふ。旅人、その言葉を聞きて、上の橋へ向かひけり。\n注　上の橋：上流にある橋。",
+      "choices": [
+        "里の人が上流の橋で待っていると聞いたから。",
+        "川の向こうから雨雲が近づいたから。",
+        "昨夜の雨で、渡ろうとした橋の板が落ちたと聞いたから。",
+        "川のほとりでは橋が見つからなかったから。"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "v0477_en_frequency",
+      "subject": "english",
+      "field": "language",
+      "unit": "basic-sentences",
+      "grades": [
+        1
+      ],
+      "difficulty": 1,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "「ミキはふだん歩いて学校に行きます。」に合う英文を選びなさい。",
+      "explanation": "usually は「ふだん・たいてい」。often は「よく」、sometimes は「ときどき」、seldom は「めったに〜しない」。現在の習慣を表し、Miki は三人称単数なので walks を使います。",
+      "choices": [
+        "Miki often walks to school.",
+        "Miki usually walks to school.",
+        "Miki sometimes walks to school.",
+        "Miki seldom walks to school."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "v0477_en_past_negative",
+      "subject": "english",
+      "field": "language",
+      "unit": "past-progressive",
+      "grades": [
+        1
+      ],
+      "difficulty": 1,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "fill",
+      "question": "空欄に入る語を書きなさい。 I did not （1） the answer yesterday.\n日本語：私は昨日、その答えを知りませんでした。（各空欄は1語）",
+      "explanation": "過去を表す did があるので、not の後ろは動詞の原形 know。knew は肯定文 I knew ... で使います。",
+      "blanks": [
+        [
+          "know"
+        ]
+      ]
+    },
+    {
+      "id": "v0477_en_reason",
+      "subject": "english",
+      "field": "language",
+      "unit": "infinitive-gerund",
+      "grades": [
+        2
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "reorder",
+      "question": "「兄は自転車を直すために早起きしました。」になるように並べ替えなさい。",
+      "explanation": "got up early が「早起きした」。to fix his bike は「自転車を直すために」で、早起きした目的を表します。",
+      "items": [
+        "My brother",
+        "got up",
+        "early",
+        "to",
+        "fix",
+        "his bike."
+      ],
+      "answerOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "v0477_en_library_reason",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "生徒が最初の案内を見ても、違う棚に行ったのはなぜですか。",
+      "explanation": "第4文の because they started counting from the other end of the room が理由です。second shelf と書いてあっても、数え始める側が違うと別の棚になります。",
+      "choices": [
+        "動物の本が別の棚に移されたから。",
+        "案内が図書室の外に置かれていたから。",
+        "棚を部屋の反対側から数え始めたから。",
+        "生徒が入口の位置を勘違いしたから。"
+      ],
+      "answer": 2,
+      "stimulusTitle": "図書室の案内づくり",
+      "passage": "Last month, Nao helped at her school library. New students often asked where the books about animals were. Nao first made a sign that said, “Animal books are on the second shelf.” But some students went to the wrong shelf because they started counting from the other end of the room. Nao watched them and changed the sign. On the new sign, she drew a map from the door to the right shelf. The next day, one student looked at the map and found the books without asking for help. Nao learned that a sign is easier to use when the reader knows where to start."
+    },
+    {
+      "id": "v0477_en_library_transfer",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "difficulty": 3,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "choice",
+      "question": "本文の最後にあるNaoの気づきを、体育館への案内に生かしたものはどれですか。",
+      "explanation": "最後の文の where to start が手がかりです。棚の案内では入口からの道を描きました。「正門から」と出発点を書けば、どこを基準に右へ行くかが伝わります。",
+      "choices": [
+        "「正門から右へ」と出発する場所を示す。",
+        "「右へ曲がる」と大きな文字で表示する。",
+        "体育館の写真を案内の中央に貼る。",
+        "体育館を使える時刻を案内に加える。"
+      ],
+      "answer": 0,
+      "stimulusTitle": "図書室の案内づくり",
+      "passage": "Last month, Nao helped at her school library. New students often asked where the books about animals were. Nao first made a sign that said, “Animal books are on the second shelf.” But some students went to the wrong shelf because they started counting from the other end of the room. Nao watched them and changed the sign. On the new sign, she drew a map from the door to the right shelf. The next day, one student looked at the map and found the books without asking for help. Nao learned that a sign is easier to use when the reader knows where to start."
+    },
+    {
+      "id": "v0477_en_invite",
+      "subject": "english",
+      "field": "communication",
+      "unit": "writing",
+      "grades": [
+        3
+      ],
+      "difficulty": 2,
+      "textbookPublisher": "common",
+      "source": "original-admission-practice",
+      "type": "text",
+      "question": "英語部の友達を、金曜日の放課後の練習に誘います。練習する曜日と時間帯を伝え、一緒に練習しないかをたずねる英文を2文で書きなさい。",
+      "explanation": "① 金曜日の放課後に練習すること、② 一緒に練習しないか友達にたずねていること、の2点を確認します。Do you want to practice with us? など、相手への誘いが伝われば別の表現でも構いません。",
+      "modelAnswer": "We will practice after school on Friday. Would you like to practice with us?"
     }
   ],
   "notes": "Ver.0.44: 静岡地区5教科の品質監査対応。無効な短答・弱い複数選択・重複を整理し、本文/表/記述を用いたオリジナル問題を追加。表示時の選択肢シャッフル等はアプリ側で対応。 Exact duplicate prompts in the Shizuoka 5-subject scope were de-duplicated, preferring stimulus-based/higher-order items. Removed 320 generic/repetitive publisher-template questions from the Shizuoka scope for replacement with source-based original practice. Removed 101 remaining generic material-outline prompts for Shizuoka Japanese/English. Added a curated set of original Shizuoka-exam-style reading, writing, data, experiment, graph, reasoning and proof questions across the five core subjects. Ver.0.44.1: A-priority correctness fixes: passage/answer consistency, reorder duplicate-token grading support in app, shuffle-safe explanations, fixed-order labeled choices, grade alignment, and invalid alternative-answer cleanup. Ver.0.44.2: unified G1 English stimulus, removed Grade prefixes, balanced newly introduced distractor lengths, and added regression checks for stimulus consistency/Grade prefixes/answer-length imbalance. Ver.0.44.3: resolved answer-length warnings with passage-specific distractors, refined G1 English reading/writing, and moved reorder grading into a shared runtime/test module. Ver.0.44.4: replaced elimination-cue distractors in Shizuoka core questions, refined G1 English reading/writing, and promoted distractor-cue regression checks to CI errors. Ver.0.44.5: resolved the remaining ambiguous item, replaced weak or ungrammatical distractors, removed eight semantic duplicates in the Shizuoka scope, removed Unit-name leakage from English passages, and expanded regression checks for cue words and duplicated content. Ver.0.44.6: removed additional semantic duplicates, fixed grade-inappropriate English, strengthened distractors/proof, replaced the linear-function bar chart with a table, diversified multi-select answer counts, and prepared written-response mock-exam support. Ver.0.44.7: fixed subject-scoped exam-plan unit matching via shared ExamScope helper, added cross-subject regression tests, revised grade-1 Unit 1 English to use only early-course expressions, removed 10 explicitly identified semantic duplicates, and refined a modern-society definition prompt."

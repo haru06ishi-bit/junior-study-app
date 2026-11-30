@@ -25,7 +25,7 @@
     studyHistory(x){if(!isObj(x)||!isoish(x.at))return null;
       const answers=Array.isArray(x.answerResults)?x.answerResults.filter(a=>isObj(a)&&typeof a.questionId==='string').map(a=>keepPrimitiveExtras(a,{questionId:a.questionId,correct:!!a.correct,dontKnow:!!a.dontKnow,answeredAt:isoish(a.answeredAt)})):undefined;
       const out={at:x.at,grade:grade(x.grade,null),subject:typeof x.subject==='string'?x.subject:null,total:int(x.total,0,0,100000),score:num(x.score,0),rate:num(x.rate,0),mode:str(x.mode,40)||'quiz',examId:typeof x.examId==='string'?x.examId:null,questionIds:strArr(x.questionIds)};
-      if(answers)out.answerResults=answers;
+      if(answers||Object.hasOwn(x,'answerResults'))out.answerResults=answers||[];
       if(Array.isArray(x.retryResults))out.retryResults=x.retryResults.filter(a=>isObj(a)&&typeof a.questionId==='string');
       if(x.materials!==undefined)out.materials=strArr(x.materials);
       return keepPrimitiveExtras(x,out);},

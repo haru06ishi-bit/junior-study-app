@@ -63,8 +63,10 @@ def run():
                         },
                     }
                     matched = [q for q in selected_items[(sid, grade, unit.get("id"))] if (q.get("textbookPublisher") or "common") in ("common", selected)]
-                    reachable = [q for q in matched if not q.get("materialIds")]
-                    gated = [q for q in matched if q.get("materialIds")]
+                    # The app allows Japanese material-tagged questions in an unfiltered unit.
+                    gated = [q for q in matched if sid != "japanese" and (q.get("materialIds") or q.get("materialId"))]
+                    gated_ids = {q["id"] for q in gated}
+                    reachable = [q for q in matched if q["id"] not in gated_ids]
                     row["shizuoka_unit_reachable_count"] = len(reachable)
                     row["material_gated_count"] = len(gated)
                     def metrics(items):

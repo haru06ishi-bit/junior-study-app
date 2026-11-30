@@ -155,6 +155,7 @@ progress{width:100%;height:12px;margin:10px 0}.import-question-editor{display:gr
 .recall-toggle input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
 .recall-toggle .help{margin:8px 0 0}
 .recall-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.recall-actions[hidden],.answer-input[hidden]{display:none}
 .recall-actions button{flex:1 1 90px;min-height:44px;white-space:nowrap;padding-left:10px;padding-right:10px}
 .recall-hint{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
 .recall-hint p{margin:2px 0}

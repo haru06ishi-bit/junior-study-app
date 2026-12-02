@@ -37,6 +37,12 @@ async function startFixture(legacy, key, cert) {
       const url = new URL(req.url, 'https://127.0.0.1');
       const pathname = url.pathname;
       const home = current ? root : legacy;
+      // Pages redirects the physical index filename to the canonical homepage.
+      if (current && pathname === '/index.html') {
+        res.writeHead(308, {Location: '/'});
+        res.end();
+        return;
+      }
       if (current && !routes.has(pathname)) {
         const outcome = await onRequest({request: new Request(url), next: () => null});
         if (outcome) {

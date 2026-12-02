@@ -61,8 +61,6 @@ async function verifyBrowser(browser, base, version, width) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await context.route('**/*', route =>
-    new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
   try {
     await page.goto(base.href);
     await page.waitForFunction(v => document.querySelector('#dataVersion')?.textContent.includes(`アプリ ${v} /`), version);
@@ -75,8 +73,17 @@ async function verifyBrowser(browser, base, version, width) {
     assert.equal(await page.locator('#quizProgress').textContent(), '1 / 18');
     await page.locator('[data-nav=homeView]').click();
 
+    const offlineShell = await page.evaluate(async () => {
+      const response = await caches.match('/');
+      return {controlled:!!navigator.serviceWorker.controller, status:response?.status, redirected:response?.redirected};
+    });
+    assert.deepEqual(offlineShell, {controlled:true, status:200, redirected:false}, 'cache has the canonical homepage');
     await context.setOffline(true);
-    await page.reload();
+    try {
+      await page.goto(base.href);
+    } catch(error) {
+      throw new Error(`Offline launch with ${JSON.stringify(offlineShell)}: ${error.message}`);
+    }
     assert.equal(await page.locator('[data-home-mode=entrance]').getAttribute('aria-pressed'), 'true');
     await page.locator('#entrancePracticeStart').click();
     await page.locator('#playView.active').waitFor();

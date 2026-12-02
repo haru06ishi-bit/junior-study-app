@@ -26,12 +26,16 @@ for q in Q:
         if len(ans)>=len(ch)-1: warnings.append(f'{qid}: weak multi ratio {len(ans)}/{len(ch)}')
     elif t=='fill':
         blanks=q.get('blanks',[])
-        if not blanks: errors.append(f'{qid}: fill has no blanks')
-        markers=set(re.findall(r'（(\d+)）',q.get('question','')))
-        if markers and max(map(int,markers))!=len(blanks): errors.append(f'{qid}: visible blank count does not match blanks')
+        if not isinstance(blanks,list) or not blanks:
+            errors.append(f'{qid}: fill has no answer list')
+            continue
+        text='\n'.join((q.get('question',''),q.get('passage','')))
+        markers={int(n) for n in re.findall(r'[（(]\s*([0-9０-９]+)\s*[）)]',text)}
+        expected=set(range(1,len(blanks)+1))
+        if markers!=expected: errors.append(f'{qid}: expected visible blanks {sorted(expected)}, found {sorted(markers)}')
         for b in blanks:
             vals=b if isinstance(b,list) else [b]
-            if not [v for v in vals if str(v).strip()]: errors.append(f'{qid}: empty fill answer')
+            if not vals or any(not isinstance(v,str) or not v.strip() for v in vals): errors.append(f'{qid}: invalid fill answer')
     elif t=='word':
         if not q.get('answers'): errors.append(f'{qid}: word has no accepted answers')
     elif t=='reorder':
@@ -62,5 +66,5 @@ stim=sum(bool(q.get('passage') or q.get('table') or q.get('figure')) for q in Q)
 print(f'questions={len(Q)} types={dict(cnt)} stimulus={stim}')
 print(f'errors={len(errors)} warnings={len(warnings)}')
 for x in errors[:100]: print('ERROR',x)
-for x in warnings[:100]: print('WARN',x)
+for x in warnings if "--all-warnings" in sys.argv else warnings[:100]: print('WARN',x)
 if errors: sys.exit(1)

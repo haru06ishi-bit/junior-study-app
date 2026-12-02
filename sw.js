@@ -1,15 +1,31 @@
-const CACHE_NAME = 'study-app-shell-v0.44.9';
+const CACHE_NAME = 'study-app-shell-v0.48.2';
+const HOME_PATH = '/';
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/style.css?v=0.44.9',
-  '/reorder-grading.js?v=0.44.9',
-  '/app.js?v=0.44.9',
-  '/exam-scope.js?v=0.44.9',
+  HOME_PATH,
+  '/style.css?v=0.48.2',
+  '/reorder-grading.js?v=0.48.2',
+  '/app.js?v=0.48.2',
+  '/answer-history.js?v=0.48.2',
+  '/exam-scope.js?v=0.48.2',
+  '/recall-ladder.js?v=0.48.2',
+  '/storage-guard.js?v=0.48.2',
   '/manifest.webmanifest',
-  '/data/curriculum.js?v=0.44.9',
-  '/data/questions.js?v=0.44.9',
-  '/data/question-supplement-v0449.js?v=0.44.9',
+  '/data/curriculum.js?v=0.48.2',
+  '/data/questions.js?v=0.48.2',
+  '/data/question-supplement-v0449.js?v=0.48.2',
+  '/data/question-supplement-v0450.js?v=0.48.2',
+  '/data/question-supplement-v0451.js?v=0.48.2',
+  '/data/question-supplement-v0452.js?v=0.48.2',
+  '/data/question-supplement-v0453.js?v=0.48.2',
+  '/data/question-supplement-v0454.js?v=0.48.2',
+  '/data/question-supplement-v0455.js?v=0.48.2',
+  '/data/question-supplement-v0456.js?v=0.48.2',
+  '/data/question-supplement-v0457.js?v=0.48.2',
+  '/data/question-supplement-v0458.js?v=0.48.2',
+  '/data/question-supplement-v0459.js?v=0.48.2',
+  '/data/question-supplement-v0460.js?v=0.48.2',
+  '/data/question-supplement-v0461.js?v=0.48.2',
+  '/data/question-supplement-v0464.js?v=0.48.2',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
 ];
@@ -36,10 +52,13 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put('/index.html', copy));
+        // 404/500 などをオフライン用の画面として保存しない（v0.47.6）
+        if (res.ok && url.pathname === HOME_PATH) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(HOME_PATH, copy));
+        }
         return res;
-      }).catch(() => caches.match('/index.html'))
+      }).catch(() => caches.match(HOME_PATH))
     );
     return;
   }

@@ -72,6 +72,9 @@ jobs:
       - run: python -c "import json; d=json.load(open('coverage.json')); print({k:d[k] for k in ('total_questions','below_minimum_units','shortfall')}); print('zero_materials',sum(m['count']==0 for m in d['material_catalog']))"
   browser:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,5 +93,6 @@ jobs:
       - name: Verify deployed Cloudflare preview
         if: github.event_name == 'pull_request' && github.event.number == 24 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/entrance-readiness'
         env:
+          PREVIEW_GITHUB_TOKEN: ${{ github.token }}
           PREVIEW_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: node scripts/e2e_pages_preview.js

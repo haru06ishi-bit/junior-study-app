@@ -8,9 +8,11 @@ const repository = 'haru06ishi-bit/junior-study-app';
 async function findPreview(sha) {
   assert.match(sha, /^[0-9a-f]{40}$/);
   const checkUrl = `https://api.github.com/repos/${repository}/commits/${sha}/check-runs`;
+  const headers = {Accept: 'application/vnd.github+json'};
+  if (process.env.PREVIEW_GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.PREVIEW_GITHUB_TOKEN}`;
   for (let attempt = 0; attempt < 24; attempt++) {
     const response = await fetch(checkUrl, {
-      headers: {Accept: 'application/vnd.github+json'},
+      headers,
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
     });
@@ -107,15 +109,28 @@ async function main() {
   const version = source.match(/^const APP_VERSION='([^']+)'/)[1];
   const preview = await findPreview(process.env.PREVIEW_COMMIT || '');
   console.log(`Checking ${preview.href} for v${version}`);
-  await verifyDelivery(preview, version);
+  let failed = false;
+  const check = async (name, run) => {
+    try { await run(); }
+    catch (error) {
+      failed = true;
+      reportFailure(name, error);
+    }
+  };
+  await check('Preview delivery', () => verifyDelivery(preview, version));
   const browser = await chromium.launch();
   try {
-    for (const width of [320, 375]) await verifyBrowser(browser, preview, version, width);
+    for (const width of [320, 375]) await check(`Preview browser ${width}px`, () => verifyBrowser(browser, preview, version, width));
   } finally {
     await browser.close();
   }
+  if (failed) process.exitCode = 1;
+}
+function reportFailure(name, error) {
+  const details = String(error?.message || error).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.error(`::error::${name}: ${details}`);
 }
 main().catch(error => {
-  console.error(error);
+  reportFailure('Preview setup', error);
   process.exitCode = 1;
 });

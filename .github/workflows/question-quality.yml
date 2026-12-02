@@ -7,6 +7,7 @@ on:
       - 'data/question-supplement-*.js'
       - 'scripts/**'
       - 'app.js'
+      - 'answer-history.js'
       - 'index.html'
       - 'reorder-grading.js'
       - 'exam-scope.js'
@@ -26,6 +27,7 @@ on:
       - 'data/question-supplement-*.js'
       - 'scripts/**'
       - 'app.js'
+      - 'answer-history.js'
       - 'index.html'
       - 'reorder-grading.js'
       - 'exam-scope.js'
@@ -84,3 +86,4 @@ jobs:
       - run: node scripts/e2e_security.js
       - run: node scripts/e2e_entrance.js
       - run: node scripts/e2e_upgrade.js
+      - run: node scripts/e2e_answer_history.js

@@ -7,6 +7,7 @@
     "/",
     "/index.html",
     "/app.js",
+    "/answer-history.js",
     "/exam-scope.js",
     "/recall-ladder.js",
     "/reorder-grading.js",

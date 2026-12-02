@@ -97,7 +97,7 @@ window.QUESTION_SUPPLEMENTS.push({
       "textbookPublisher": "common",
       "difficulty": 2,
       "stimulusTitle": "『万葉集』の東の野の歌",
-      "passage": "東の野にかぎろひの立つ見えて　かへり見すれば月かたぶきぬ〔語注〕かぎろひ＝明け方の光。かへり見すれば＝振り返って見ると。",
+      "passage": "東の野にかぎろひの立つ見えて　かへり見すれば月かたぶきぬ〔語注〕ここでの「かぎろひ」は、空に差す光のこと。「かへり見すれば」は、振り返って見ると、の意味。",
       "source": "『万葉集』巻一・四八 柿本人麻呂（古典原文、公有領域）",
       "type": "choice",
       "question": "この歌に描かれる景色の時間帯として、最も適切なのはどれか。",
@@ -121,7 +121,7 @@ window.QUESTION_SUPPLEMENTS.push({
       "textbookPublisher": "common",
       "difficulty": 3,
       "stimulusTitle": "『万葉集』の東の野の歌",
-      "passage": "東の野にかぎろひの立つ見えて　かへり見すれば月かたぶきぬ〔語注〕かぎろひ＝明け方の光。かへり見すれば＝振り返って見ると。",
+      "passage": "東の野にかぎろひの立つ見えて　かへり見すれば月かたぶきぬ〔語注〕ここでの「かぎろひ」は、空に差す光のこと。「かへり見すれば」は、振り返って見ると、の意味。",
       "source": "『万葉集』巻一・四八 柿本人麻呂（古典原文、公有領域）",
       "type": "text",
       "question": "「東の野」と「かへり見すれば」の視線の動きが、景色の広がりをどう表しているか説明しなさい。",
@@ -264,6 +264,78 @@ window.QUESTION_SUPPLEMENTS.push({
         "山道の入口へ戻って、雨の様子を見て待つ。"
       ],
       "answer": 0
+    },
+    {
+      "id": "entrance_ja_reflect_read",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [2, 3],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "question": "「自分の行いを【省みる】」の【 】の読みを、送り仮名も含めてひらがなで書きなさい。",
+      "explanation": "「省みる」は「かえりみる」と読みます。自分の行いを振り返って考えるという意味です。「省く」は「はぶく」と読み、余分なものを除くことを表します。",
+      "type": "word",
+      "answers": ["かえりみる"]
+    },
+    {
+      "id": "entrance_ja_evacuate_write",
+      "subject": "japanese",
+      "field": "language",
+      "unit": "kanji-vocab",
+      "grades": [1, 2, 3],
+      "textbookPublisher": "common",
+      "difficulty": 1,
+      "source": "original-admission-practice",
+      "question": "「火事に備えて、【ひなん】経路を確かめる」の【 】を漢字二字で書きなさい。",
+      "explanation": "危険な場所から安全な場所へ移ることは「避難」です。「非難」は人の言動を責めるという意味で、同じ読みでも使う場面が異なります。",
+      "type": "word",
+      "answers": ["避難"]
+    },
+    {
+      "id": "entrance_ja_flower_comparison",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "expository",
+      "grades": [2, 3],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "stimulusTitle": "花壇を観察する時刻",
+      "passage": "花壇で見かけるハチの数が、先週より少ない気がした。前の記録には「朝の当番のあと」、今週の記録には「昼休み」とある。これでは、週によって数が変わったのか、見に行く時刻によって数が違うのかを区別しにくい。そこで翌週からは、毎週同じ曜日の朝に同じ花壇を観察することにした。比べたいことを決めると、記録をどのように集めるかも決めやすくなる。",
+      "question": "筆者が週ごとの違いを調べるためにそろえようとしたものは何ですか。",
+      "explanation": "「毎週同じ曜日の朝に同じ花壇を観察する」に注目します。時刻や場所が違うままでは、数の違いが週によるのか、観察条件によるのかを区別しにくくなります。",
+      "type": "choice",
+      "choices": [
+        "朝の当番と昼休みに観察を担当する人",
+        "観察に行く曜日・時間帯と観察する花壇",
+        "それぞれの週に花壇で見かけるハチの数",
+        "花壇に飛んでくるハチの種類と花の色"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "entrance_ja_poster_turn",
+      "subject": "japanese",
+      "field": "reading",
+      "unit": "literature",
+      "grades": [1, 2, 3],
+      "textbookPublisher": "common",
+      "difficulty": 2,
+      "source": "original-admission-practice",
+      "stimulusTitle": "掲示のすみ",
+      "passage": "作品展のポスターに、遥は小さく校舎の絵を描いた。亮は掲示場所を見上げて、「ここからだと題名が読めない」と言った。絵をほめてくれると思っていた遥は、返事をせずに後ろへ下がった。廊下の曲がり角まで来ると、自分たちのポスターより、隣の掲示板にある大きな文字が先に目に入った。遥は亮に「題名の下書き、手伝って」と声をかけ、校舎を描いた隅とは反対の側に、大きな文字が入る余白を作った。",
+      "question": "最後に遥が亮へ手伝いを頼んだ行動から、どのような気持ちが読み取れますか。",
+      "explanation": "遥は、少し離れると隣の掲示板の大きな文字が先に目に入ることに気づきます。絵を残しつつ題名の余白を作り、亮にも手を貸してほしいと伝えたため、亮の指摘を受け入れて一緒に直そうとしたと読めます。",
+      "type": "choice",
+      "choices": [
+        "亮の指摘が気になり、絵を描き直す役目を任せたい。",
+        "自分の絵をもっと大きくして、廊下から見えるようにしたい。",
+        "話が伝わらなかったので、題名を小さく目立たない位置に移したい。",
+        "亮の指摘を取り入れ、一緒に読みやすいポスターにしたい。"
+      ],
+      "answer": 3
     }
   ]
 });

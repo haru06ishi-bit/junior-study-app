@@ -11,7 +11,7 @@ checks=(
  "node scripts/test_data_version_footer.js" "node scripts/test_supplement_parity.js" "node scripts/test_recall_ladder.js"
  "node scripts/test_storage_guard.js" "node scripts/test_functions.mjs" "$PY scripts/report_question_coverage.py --json"
 )
-[[ "${1:-}" == "--quick" ]] || checks+=("node scripts/e2e_recall_practice.js" "node scripts/e2e_learning_updates.js" "node scripts/e2e_security.js" "node scripts/e2e_entrance.js" "node scripts/e2e_upgrade.js")
+[[ "${1:-}" == "--quick" ]] || checks+=("node scripts/e2e_recall_practice.js" "node scripts/e2e_learning_updates.js" "node scripts/e2e_security.js" "node scripts/e2e_entrance.js" "node scripts/e2e_upgrade.js" "node scripts/e2e_answer_history.js")
 pass=0;fail=0
 for c in "${checks[@]}";do if out=$($c 2>&1);then pass=$((pass+1));echo "PASS  $c";else fail=$((fail+1));echo "FAIL  $c";echo "$out"|tail -15;fi;done
 echo "checks: $pass passed, $fail failed";[[ $fail -eq 0 ]]

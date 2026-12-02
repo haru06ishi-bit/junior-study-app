@@ -1,4 +1,4 @@
-const APP_VERSION='0.47.9';
+const APP_VERSION='0.48.0';
 function formatDataVersion(base){
  const versions=(window.QUESTION_SUPPLEMENTS||[]).map(s=>s.version);
  return `アプリ ${APP_VERSION} / 単元 ${state.curriculum.version} / 問題 ${base} + 補充${versions.length}件（最新 ${versions.at(-1)||'なし'}）`;
@@ -305,7 +305,9 @@ function handleAction(action){
 }
 
 async function init(){
+ refreshAnswerEvidence();
  checkStoredDataIntegrity();
+ legacyAnsweredQuestions=new Set(studyHistory().flatMap(h=>(h.answerResults||[]).map(answer=>answer.questionId)));
  state.textbookData=SHIZUOKA_TEXTBOOK_FALLBACK;
  migrateTextbookPreference();
  initSchoolTextbookSettings();
@@ -706,9 +708,76 @@ function displayQuestionText(q){
   return i>=1&&i<=q.blanks.length?`【空欄${i}】`:full;
  });
 }
+const ANSWER_EVIDENCE_LIMIT=600;
+let answerEvidence=[], answerWrites=Promise.resolve(), legacyAnsweredQuestions=new Set();
+const answerId=()=>globalThis.crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+async function refreshAnswerEvidence(){
+ try{
+  await answerWrites;
+  answerEvidence=await AnswerHistory.recent(ANSWER_EVIDENCE_LIMIT);
+ }catch{
+  // The legacy history and the quiz remain usable when IndexedDB is unavailable.
+ }
+}
+
+function startAnswerPresentation(q){
+ const mode=state.sessionContext?.mode||'quiz';
+ const contextGrade=state.sessionContext?.gradesByQuestion?.get(q.id)??(['quiz','exam','mockExam','mockReview'].includes(mode)?state.grade:null);
+ const grades=q.grades||[];
+ state.answerPresentation={
+  id:answerId(), question:q, started:performance.now(), finalized:false,
+  grade:grades.includes(contextGrade)?contextGrade:grades.length===1?grades[0]:null,
+  retry:!!(q.__retryOf||state.sessionContext?.retryOf||state.sessionContext?.retryQuestionIds?.has(q.id)||legacyAnsweredQuestions.has(q.id))
+ };
+}
+
+function enteredAnswer(kind,values=[],indices=[]){return {kind,values,indices};}
+
+function skippedAnswer(q){
+ const values=[...document.querySelectorAll('#answerArea input[type="text"], #answerArea textarea')].map(el=>el.value);
+ const indices=[...document.querySelectorAll('#answerArea input[type="checkbox"]:checked, #answerArea .reorder-built [data-original-index]')]
+  .map(el=>Number(el.dataset.originalIndex??el.value));
+ return enteredAnswer('skip',[...values,...indices.map(i=>(q.type==='multi'?q.choices:q.items)[i])],indices);
+}
+
+function recordAnswerAttempt(q,{correct,dontKnow=false,answer,phase='final',selfJudged=false,elapsedMs,choicesShown,hints}){
+ const presentation=state.answerPresentation;
+ if(presentation?.question!==q||presentation.finalized)return;
+ if(phase==='final')presentation.finalized=true;
+ const step=state.recallStep;
+ const mode=state.sessionContext?.mode||'quiz';
+ const runtimeVersion=state.builtInQuestions.some(item=>item.id===q.id)
+  ?APP_VERSION
+  :`custom@${q.updatedAt||q.createdAt||APP_VERSION}`;
+ const now=performance.now();
+ const row={
+  id:answerId(),presentationId:presentation.id,questionId:q.id,questionVersion:runtimeVersion,
+  at:new Date().toISOString(),subject:q.subject,grades:q.grades||[],grade:presentation.grade,unit:q.unit,
+  difficulty:questionDifficulty(q),type:q.type,mode,
+  answer:answer||enteredAnswer(dontKnow?'skip':q.type),
+  correct:correct===null?null:!!correct,elapsedMs:elapsedMs??Math.max(0,Math.round(now-presentation.started)),
+  hints:hints??step?.hintsUsed??0,
+  choicesShown:choicesShown??step?.choicesShown??['choice','multi'].includes(q.type),
+  dontKnow:!!dontKnow,selfJudged:!!selfJudged,attemptKind:presentation.retry||presentation.submitted?'retry':'initial',phase
+ };
+ if(correct!==null)presentation.submitted=true;
+ presentation.started=now;
+ answerWrites=answerWrites.then(async()=>{
+  const saved=await AnswerHistory.append(row);
+  if(saved){
+   answerEvidence.push(saved);
+   if(answerEvidence.length>ANSWER_EVIDENCE_LIMIT)answerEvidence.shift();
+  }
+ }).catch(()=>{
+  showAppNotice('詳細解答を端末に保存できませんでした。保存容量やブラウザーの設定を確認してください。過去の記録は残っています。','error');
+ });
+}
+
 function renderQuestion(){
  if(state.sessionContext?.mode==='mockExam'){renderMockExamQuestion();return;}
  const q=state.session[state.index];if(!q){finishQuiz();return}
+ startAnswerPresentation(q);
  const s=state.curriculum.subjects.find(x=>x.id===q.subject);
  document.getElementById('quizProgress').textContent=`${state.index+1} / ${state.session.length}${q.__retryOf?' ・ ヒントなしで再挑戦':''}`;
  document.getElementById('quizSubject').textContent=`${s?.icon||''} ${s?.name||''} ・ ${difficultyLabel(q)}`;
@@ -728,11 +797,11 @@ function renderQuestion(){
  }else if(q.type==='fill'){
    renderFillAnswer(area,q,false);
  }else if(q.type==='word'){
-   const input=document.createElement('input');input.type='text';input.className='answer-input';input.placeholder='答えを入力';input.autocomplete='off';
+   const input=document.createElement('input');input.type='text';input.className='answer-input';input.maxLength=4000;input.placeholder='答えを入力';input.autocomplete='off';
    const submit=document.createElement('button');submit.className='primary';submit.type='button';submit.textContent='答える';submit.onclick=()=>gradeWordAnswer(input.value);
    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit.click()}});area.append(input,submit);setTimeout(()=>input.focus(),0);
  }else if(q.type==='text'){
-   const ta=document.createElement('textarea');ta.rows=5;ta.className='answer-textarea';ta.placeholder='文章で答えを書いてください。';
+   const ta=document.createElement('textarea');ta.rows=5;ta.className='answer-textarea';ta.maxLength=4000;ta.placeholder='文章で答えを書いてください。';
    const check=document.createElement('button');check.className='primary';check.type='button';check.textContent='模範解答を確認';check.onclick=()=>showTextSelfCheck(ta.value);area.append(ta,check);
  }else{
    area.innerHTML='<p class="help">この問題形式にはまだ対応していません。</p>';
@@ -744,6 +813,7 @@ function finishAnswer(correct,dontKnow=false,answerLabel='',meta={}){
  const step=state.recallStep||{};
  const assist=meta.assist||(recall?RecallLadder.assistFor({correct,dontKnow,hintsUsed:step.hintsUsed||0,choicesShown:!!step.choicesShown}):(dontKnow||!correct?'none':(RecallLadder.isProductionType(q)?'free':'choice')));
  const entry={questionId:q.id,correct,dontKnow,answeredAt:new Date().toISOString(),assist};if(recall)entry.recallMode=true;if(meta.selfJudged)entry.selfJudged=true;
+ recordAnswerAttempt(q,{...meta,correct,dontKnow,answer:dontKnow?skippedAnswer(q):meta.answer});
  if(retry){(state.retryAnswers||(state.retryAnswers=[])).push(entry);}else{if(correct)state.score++;state.answers.push(entry);}
  if(!retry&&q.subject==='japanese')adaptRemainingJapaneseQuiz();
  // 選択肢が見えている状態での正解は「思い出せた」記録にしない（監査指摘1）。自己判定は自力正解として数えない。
@@ -805,7 +875,7 @@ function renderRecallAnswer(area,q){
  if(isFill)note.textContent='問題文の【空欄】と同じ番号の欄に入力してください。';
  if(!retry&&steps.length)note.textContent+=' 思い出せないときはヒントを使えます。';
  for(let i=0;i<count;i++){
-  const input=document.createElement('input');input.type='text';input.className='answer-input';input.autocomplete='off';input.placeholder=isFill?`空欄 ${i+1}`:'思い出した答えを入力';
+  const input=document.createElement('input');input.type='text';input.className='answer-input';input.maxLength=4000;input.autocomplete='off';input.placeholder=isFill?`空欄 ${i+1}`:'思い出した答えを入力';
   if(isFill){const label=document.createElement('label');label.className='fill-label';label.innerHTML=`<span>空欄${i+1}</span>`;label.append(input);area.append(label)}else area.append(input);
   inputs.push(input);
  }
@@ -826,18 +896,19 @@ function renderRecallAnswer(area,q){
   note.textContent='選択肢から答えを選んでください。';
   msg.textContent='';
   shuffledIndexedChoices(q).forEach(({text,index})=>{const b=document.createElement('button');b.className='answer-btn';b.textContent=text;b.dataset.originalIndex=String(index);
-   b.onclick=()=>{const correct=index===q.answer;choiceArea.querySelectorAll('.answer-btn').forEach(x=>{x.disabled=true;if(Number(x.dataset.originalIndex)===Number(q.answer))x.classList.add('correct');if(x===b&&!correct)x.classList.add('wrong')});finishAnswer(correct,false,'',{assist:correct?'choice':'none'})};
+   b.onclick=()=>{const correct=index===q.answer;choiceArea.querySelectorAll('.answer-btn').forEach(x=>{x.disabled=true;if(Number(x.dataset.originalIndex)===Number(q.answer))x.classList.add('correct');if(x===b&&!correct)x.classList.add('wrong')});finishAnswer(correct,false,'',{assist:correct?'choice':'none',answer:enteredAnswer('choice',[text],[index])})};
    choiceArea.append(b)});
   const last=st.typed.at(-1);
-  if(last&&last.some(v=>String(v).trim())){const claim=document.createElement('button');claim.type='button';claim.className='secondary recall-claim';claim.textContent='書いた答えも正しいはず（答えを見て自己判定）';claim.onclick=()=>{choiceArea.querySelectorAll('.answer-btn').forEach(x=>x.disabled=true);claim.remove();selfJudge(last)};choiceArea.append(claim);}
+  if(last&&last.some(v=>String(v).trim())){const claim=document.createElement('button');claim.type='button';claim.className='secondary recall-claim';claim.textContent='書いた答えも正しいはず（答えを見て自己判定）';claim.onclick=()=>{choiceArea.querySelectorAll('.answer-btn').forEach(x=>x.disabled=true);claim.remove();selfJudge(last,st.lastElapsedMs)};choiceArea.append(claim);}
  };
- const selfJudge=values=>{
+ const selfJudge=(values,elapsedMs)=>{
+  const answer=enteredAnswer(q.type==='fill'?'fill':'word',values);
   lockInputs();choiceBtn.disabled=true;document.getElementById('dontKnow').disabled=true;
   const box=document.createElement('div');box.className='recall-self-judge';box.innerHTML=`<p>正解：<strong>${escapeHtml(formatCorrectAnswer(q))}</strong></p><p>あなたの答え：${escapeHtml(values.join(' / '))}</p><p class="help">書き方が違うだけで同じ意味なら「同じ意味だった」を押してください。</p>`;
   const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='同じ意味だった';
   const ng=document.createElement('button');ng.type='button';ng.className='secondary';ng.textContent='違った';
-  ok.onclick=()=>{box.remove();finishAnswer(true,false,'',{assist:st.choicesShown?'choice':(st.hintsUsed?'hint':'free'),selfJudged:true})};
-  ng.onclick=()=>{box.remove();finishAnswer(false,false,'',{assist:'none'})};
+  ok.onclick=()=>{box.remove();finishAnswer(true,false,'',{assist:st.choicesShown?'choice':(st.hintsUsed?'hint':'free'),selfJudged:true,answer,elapsedMs})};
+  ng.onclick=()=>{box.remove();finishAnswer(false,false,'',{assist:'none',selfJudged:true,answer,elapsedMs})};
   const row=document.createElement('div');row.className='self-check-row';row.append(ok,ng);box.append(row);area.append(box);
  };
  submit.onclick=()=>{
@@ -847,11 +918,15 @@ function renderRecallAnswer(area,q){
    return;
   }
   st.typed.push(values);
-  if(RecallLadder.matchesRecall(q,values)){lockInputs();choiceBtn.disabled=true;finishAnswer(true,false,'',{assist:st.hintsUsed?'hint':'free'});return;}
-  if(retry){selfJudge(values);return;}
+  const answer=enteredAnswer(q.type==='fill'?'fill':'word',values);
+  if(RecallLadder.matchesRecall(q,values)){lockInputs();choiceBtn.disabled=true;finishAnswer(true,false,'',{assist:st.hintsUsed?'hint':'free',answer});return;}
+  const elapsedMs=Math.max(0,Math.round(performance.now()-state.answerPresentation.started));
+  st.lastElapsedMs=elapsedMs;
+  recordAnswerAttempt(q,{correct:false,answer,phase:'intermediate',elapsedMs});
+  if(retry){selfJudge(values,elapsedMs);return;}
   if(showHint()){msg.textContent='ちがうようです。ヒントを見て、もう一度書いてみよう。';inputs.forEach(x=>{x.value=''});inputs[0]?.focus();return;}
   if(q.type==='choice'){showChoices();return;}
-  selfJudge(values);
+  selfJudge(values,elapsedMs);
  };
  hintBtn.onclick=()=>{if(showHint())msg.textContent='';};
  choiceBtn.onclick=showChoices;
@@ -925,21 +1000,23 @@ function renderMultiAnswer(area,q,mock=false){
 }
 function renderReorderAnswer(area,q,mock=false){
  const answer=[];const note=document.createElement('p');note.className='answer-instruction';note.textContent='語句を正しい順番に並べてください。';const built=document.createElement('div');built.className='reorder-built';built.setAttribute('aria-live','polite');const pool=document.createElement('div');pool.className='reorder-pool';const tokens=(q.items||[]).map((text,i)=>({text,i})).sort(()=>Math.random()-.5);
- const refresh=()=>{built.innerHTML='';answer.forEach((idx,pos)=>{const b=document.createElement('button');b.type='button';b.className='reorder-token selected';b.textContent=q.items[idx];b.title='押すと戻します';b.onclick=()=>{answer.splice(pos,1);refresh()};built.append(b)});pool.innerHTML='';tokens.filter(t=>!answer.includes(t.i)).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='reorder-token';b.textContent=t.text;b.onclick=()=>{answer.push(t.i);refresh()};pool.append(b)});if(!answer.length)built.innerHTML='<span class="reorder-placeholder">ここに並べた答えが表示されます</span>';};
+ const refresh=()=>{built.innerHTML='';answer.forEach((idx,pos)=>{const b=document.createElement('button');b.type='button';b.className='reorder-token selected';b.dataset.originalIndex=String(idx);b.textContent=q.items[idx];b.title='押すと戻します';b.onclick=()=>{answer.splice(pos,1);refresh()};built.append(b)});pool.innerHTML='';tokens.filter(t=>!answer.includes(t.i)).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='reorder-token';b.textContent=t.text;b.onclick=()=>{answer.push(t.i);refresh()};pool.append(b)});if(!answer.length)built.innerHTML='<span class="reorder-placeholder">ここに並べた答えが表示されます</span>';};
  area.append(note,built,pool);refresh();const actions=document.createElement('div');actions.className='reorder-actions';const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='やり直す';reset.onclick=()=>{answer.splice(0);refresh()};const submit=document.createElement('button');submit.type='button';submit.className='primary';submit.textContent=mock?'解答して次へ':'答える';submit.onclick=()=>mock?submitMockAnswer({order:[...answer],answerLabel:answer.map(i=>q.items?.[i]).join(' ')}):gradeReorderAnswer([...answer]);actions.append(reset,submit);area.append(actions);
 }
 function renderFillAnswer(area,q,mock=false){
  const blanks=(q.blanks||[]).map(a=>Array.isArray(a)?a:[a]);const note=document.createElement('p');note.className='answer-instruction';note.textContent=blanks.length>1?'問題文の【空欄1】【空欄2】…に対応する番号の欄へ、それぞれ入力してください。':'問題文の空欄に入る答えを入力してください。';area.append(note);const inputs=[];
- blanks.forEach((_,i)=>{const label=document.createElement('label');label.className='fill-label';label.innerHTML=`<span>（${i+1}）</span>`;const input=document.createElement('input');input.type='text';input.className='answer-input';input.placeholder=`空欄 ${i+1}`;input.autocomplete='off';label.append(input);area.append(label);inputs.push(input)});
+ blanks.forEach((_,i)=>{const label=document.createElement('label');label.className='fill-label';label.innerHTML=`<span>（${i+1}）</span>`;const input=document.createElement('input');input.type='text';input.className='answer-input';input.maxLength=4000;input.placeholder=`空欄 ${i+1}`;input.autocomplete='off';label.append(input);area.append(label);inputs.push(input)});
  const submit=document.createElement('button');submit.className='primary wide';submit.type='button';submit.textContent=mock?'解答して次へ':'答える';submit.onclick=()=>{const values=inputs.map(x=>x.value);mock?submitMockAnswer({fills:values,answerLabel:values.join(' / ')}):gradeFillAnswer(values)};inputs.forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inputs.length===1){e.preventDefault();submit.click()}}));area.append(submit);setTimeout(()=>inputs[0]?.focus(),0);
 }
-function gradeMultiAnswer(values,dontKnow=false){const q=state.session[state.index];const a=[...(q.answers||[])].map(Number).sort((x,y)=>x-y),b=[...values].map(Number).sort((x,y)=>x-y);const correct=!dontKnow&&a.length===b.length&&a.every((x,i)=>x===b[i]);document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow);}
+function gradeMultiAnswer(values,dontKnow=false){const q=state.session[state.index];const a=[...(q.answers||[])].map(Number).sort((x,y)=>x-y),b=[...values].map(Number).sort((x,y)=>x-y);const correct=!dontKnow&&a.length===b.length&&a.every((x,i)=>x===b[i]);document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow,'',{answer:dontKnow?null:enteredAnswer('multi',values.map(i=>q.choices[i]),values)});}
 const isCorrectReorder=(q,values)=>ReorderGrading.isCorrectReorder(q,values);
-function gradeReorderAnswer(values,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&isCorrectReorder(q,values);document.querySelectorAll('#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow);}
-function gradeFillAnswer(values,dontKnow=false){const q=state.session[state.index];const blanks=q.blanks||[];const correct=!dontKnow&&blanks.length===values.length&&blanks.every((a,i)=>(Array.isArray(a)?a:[a]).filter(Boolean).some(v=>normalizeText(v)===normalizeText(values[i])));document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow);}
-function gradeChoiceAnswer(answer,button=null,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&answer===q.answer;document.querySelectorAll('.answer-btn').forEach(b=>{b.disabled=true;if(Number(b.dataset.originalIndex)===Number(q.answer))b.classList.add('correct');if(button===b&&!correct)b.classList.add('wrong')});finishAnswer(correct,dontKnow);}
-function gradeWordAnswer(value,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&acceptedTextAnswers(q).some(a=>normalizeText(a)===normalizeText(value));document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow);}
-function showTextSelfCheck(userText){const q=state.session[state.index];document.querySelectorAll('#answerArea textarea,#answerArea button').forEach(x=>x.disabled=true);document.getElementById('dontKnow').disabled=true;const fb=document.getElementById('feedback');fb.hidden=false;fb.className='feedback';fb.innerHTML=`<strong>模範解答</strong><p>${escapeHtml(q.modelAnswer||q.answerText||'')}</p><p>${escapeHtml(q.explanation||'')}</p><p class="help">自分の答えと比べて判定してください。</p><div class="self-check-row"><button id="selfOk" class="primary" type="button">できた</button><button id="selfNg" class="secondary" type="button">できなかった</button></div>`;appendAiExplanationControl(fb,q);document.getElementById('selfOk').onclick=()=>{fb.querySelector('.self-check-row').remove();finishAnswer(true,false,'',{selfJudged:true})};document.getElementById('selfNg').onclick=()=>{fb.querySelector('.self-check-row').remove();finishAnswer(false,false)};}
+function gradeReorderAnswer(values,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&isCorrectReorder(q,values);document.querySelectorAll('#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow,'',{answer:dontKnow?null:enteredAnswer('reorder',values.map(i=>q.items[i]),values)});}
+function gradeFillAnswer(values,dontKnow=false){const q=state.session[state.index];const blanks=q.blanks||[];const correct=!dontKnow&&blanks.length===values.length&&blanks.every((a,i)=>(Array.isArray(a)?a:[a]).filter(Boolean).some(v=>normalizeText(v)===normalizeText(values[i])));document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow,'',{answer:dontKnow?null:enteredAnswer('fill',values)});}
+function gradeChoiceAnswer(answer,button=null,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&answer===q.answer;document.querySelectorAll('.answer-btn').forEach(b=>{b.disabled=true;if(Number(b.dataset.originalIndex)===Number(q.answer))b.classList.add('correct');if(button===b&&!correct)b.classList.add('wrong')});finishAnswer(correct,dontKnow,'',{answer:dontKnow?null:enteredAnswer('choice',[q.choices[answer]],[answer])});}
+function gradeWordAnswer(value,dontKnow=false){const q=state.session[state.index];const correct=!dontKnow&&acceptedTextAnswers(q).some(a=>normalizeText(a)===normalizeText(value));document.querySelectorAll('#answerArea input,#answerArea button').forEach(x=>x.disabled=true);finishAnswer(correct,dontKnow,'',{answer:dontKnow?null:enteredAnswer('word',[value])});}
+function showTextSelfCheck(userText){
+ const answer=enteredAnswer('text',[userText]),elapsedMs=Math.max(0,Math.round(performance.now()-state.answerPresentation.started));
+ const q=state.session[state.index];recordAnswerAttempt(q,{correct:null,answer,phase:'intermediate',elapsedMs});document.querySelectorAll('#answerArea textarea,#answerArea button').forEach(x=>x.disabled=true);document.getElementById('dontKnow').disabled=true;const fb=document.getElementById('feedback');fb.hidden=false;fb.className='feedback';fb.innerHTML=`<strong>模範解答</strong><p>${escapeHtml(q.modelAnswer||q.answerText||'')}</p><p>${escapeHtml(q.explanation||'')}</p><p class="help">自分の答えと比べて判定してください。</p><div class="self-check-row"><button id="selfOk" class="primary" type="button">できた</button><button id="selfNg" class="secondary" type="button">できなかった</button></div>`;appendAiExplanationControl(fb,q);document.getElementById('selfOk').onclick=()=>{fb.querySelector('.self-check-row').remove();finishAnswer(true,false,'',{selfJudged:true,answer,elapsedMs})};document.getElementById('selfNg').onclick=()=>{fb.querySelector('.self-check-row').remove();finishAnswer(false,false,'',{selfJudged:true,answer,elapsedMs})};}
 function gradeAnswer(answer,button=null,dontKnow=false){const q=state.session[state.index];if(q.type==='choice')gradeChoiceAnswer(answer,button,dontKnow);else if(q.type==='multi')gradeMultiAnswer([],dontKnow);else if(q.type==='reorder')gradeReorderAnswer([],dontKnow);else if(q.type==='fill')gradeFillAnswer([],dontKnow);else if(q.type==='word')gradeWordAnswer('',dontKnow);else finishAnswer(false,true);}
 function saveMissed(q,dontKnow){const arr=storeRead('missedQuestions');const old=arr.find(x=>x.questionId===q.id);if(old){old.count=(old.count||1)+1;old.lastAt=new Date().toISOString();old.dontKnow=old.dontKnow||dontKnow}else arr.push({questionId:q.id,count:1,lastAt:new Date().toISOString(),dontKnow});storeWrite('missedQuestions',JSON.stringify(arr));}
 document.getElementById('dontKnow').onclick=()=>{if(state.sessionContext?.mode==='mockExam')submitMockAnswer({dontKnow:true});else gradeAnswer(null,null,true)};
@@ -990,7 +1067,7 @@ function renderRecallStats(){
 }
 function updateStreak(){const today=new Date().toISOString().slice(0,10);const last=storeRead('lastStudyDate');let streak=Number(storeRead('streakDays')||0);if(last!==today){const y=new Date();y.setDate(y.getDate()-1);streak=last===y.toISOString().slice(0,10)?streak+1:1;storeWrite('lastStudyDate',today);storeWrite('streakDays',streak)}document.getElementById('streakDays').textContent=streak;renderDailyPlanPreview();}
 document.getElementById('backHomeResult').onclick=()=>{if(state.sessionContext?.mode==='mockExamHistory'){openStats();return;}goHome();};
-document.getElementById('retryQuiz').onclick=()=>{if(state.sessionContext?.mode?.startsWith('entrance')){startEntrancePractice();return;}if(state.sessionContext?.mode==='mockExam'||state.sessionContext?.mode==='mockExamHistory'){const id=state.sessionContext?.resultId||state.mockExam.lastResultId;if(id){startMockExamRetry(id);return;}openMockExamSetup(state.sessionContext?.examId);return;}state.index=0;state.score=0;state.answers=[];state.session=state.session.filter(q=>!q.__retryOf).sort(()=>Math.random()-.5);resetRecallSessionState();showView('playView');renderQuestion()};
+document.getElementById('retryQuiz').onclick=()=>{if(state.sessionContext?.mode?.startsWith('entrance')){startEntrancePractice();return;}if(state.sessionContext?.mode==='mockExam'||state.sessionContext?.mode==='mockExamHistory'){const id=state.sessionContext?.resultId||state.mockExam.lastResultId;if(id){startMockExamRetry(id);return;}openMockExamSetup(state.sessionContext?.examId);return;}state.index=0;state.score=0;state.answers=[];state.session=state.session.filter(q=>!q.__retryOf).sort(()=>Math.random()-.5);if(state.sessionContext)state.sessionContext.retryQuestionIds=new Set(state.session.map(q=>q.id));resetRecallSessionState();showView('playView');renderQuestion()};
 function loadCustomQuestions(){
  try{return storeRead('customQuestions')}catch{return []}
 }
@@ -1169,7 +1246,7 @@ function relatedQuestionsForMockResult(result,limit=12){
 function startMockMistakeReview(resultId,includeSimilar=false){
  const result=findMockExamResult(resultId);if(!result)return;const wrongIds=mockWrongQuestionIds(result);const wrong=wrongIds.map(id=>state.questionBank.find(q=>q.id===id)).filter(Boolean);if(!wrong.length){alert('この模擬テストには間違いがありません。');return;}
  const similar=includeSimilar?relatedQuestionsForMockResult(result,Math.min(12,wrong.length)):[];state.session=[...wrong,...similar];state.index=0;state.score=0;state.answers=[];state.grade=Number(result.grade)||state.grade;state.subject=null;
- state.sessionContext={mode:'mockReview',examId:result.examId,sourceMockResultId:result.id,reviewKind:includeSimilar?'similar':'mistakes',materials:[],textbookYear:null};showView('playView');renderQuestion();
+ state.sessionContext={mode:'mockReview',examId:result.examId,sourceMockResultId:result.id,reviewKind:includeSimilar?'similar':'mistakes',retryQuestionIds:new Set(wrongIds),materials:[],textbookYear:null};showView('playView');renderQuestion();
 }
 function startMockExamRetry(resultId){
  const result=findMockExamResult(resultId);if(!result)return;const session=(result.questionIds||[]).map(id=>state.questionBank.find(q=>q.id===id)).filter(Boolean);if(!session.length){alert('再挑戦できる問題が見つかりません。');return;}
@@ -1239,7 +1316,10 @@ function startMockExam(){
 }
 function startMockTimer(){stopMockTimer();const box=document.getElementById('mockTimerBox');if(box)box.hidden=false;const tick=()=>{const left=Math.max(0,(state.sessionContext?.deadline||0)-Date.now());const sec=Math.ceil(left/1000),m=Math.floor(sec/60),s=sec%60;const label=document.getElementById('mockTimer');if(label)label.textContent=`残り ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;if(left<=0){stopMockTimer();finishMockExam(true);}};tick();mockTimerId=setInterval(tick,1000);}
 function renderMockExamQuestion(){
- const q=state.session[state.index];if(!q){finishMockExam(false);return;}const s=state.curriculum.subjects.find(x=>x.id===q.subject);const pts=state.sessionContext?.points?.[q.id]||0;
+ const q=state.session[state.index];if(!q){finishMockExam(false);return;}
+ state.recallStep=null;
+ startAnswerPresentation(q);
+ const s=state.curriculum.subjects.find(x=>x.id===q.subject);const pts=state.sessionContext?.points?.[q.id]||0;
  document.getElementById('quizProgress').textContent=`${state.index+1} / ${state.session.length} ・ ${pts}点`;
  document.getElementById('quizSubject').textContent=`${s?.icon||''} ${s?.name||''} ・ ${difficultyLabel(q)} ・ 模擬テスト`;
  renderReferencePages(q);renderQuestionStimulus(q);document.getElementById('questionText').textContent=displayQuestionText(q);document.getElementById('answerArea').innerHTML='';document.getElementById('feedback').hidden=true;document.getElementById('nextQuestion').hidden=true;document.getElementById('dontKnow').disabled=false;
@@ -1250,15 +1330,15 @@ function renderMockExamQuestion(){
  else if(q.type==='reorder')renderReorderAnswer(area,q,true);
  else if(q.type==='fill')renderFillAnswer(area,q,true);
  else if(q.type==='text'){
-  const ta=document.createElement('textarea');ta.rows=5;ta.className='answer-textarea';ta.placeholder='文章で答えを書いてください。';
+  const ta=document.createElement('textarea');ta.rows=5;ta.className='answer-textarea';ta.maxLength=4000;ta.placeholder='文章で答えを書いてください。';
   const check=document.createElement('button');check.className='primary';check.type='button';check.textContent='模範解答を確認';
-  check.onclick=()=>{ta.disabled=true;check.disabled=true;document.getElementById('dontKnow').disabled=true;const fb=document.getElementById('feedback');fb.hidden=false;fb.className='feedback';fb.innerHTML=`<strong>模範解答</strong><p>${escapeHtml(q.modelAnswer||q.answerText||'')}</p><p>${escapeHtml(q.explanation||'')}</p><p class="help">自分の答えに必要な内容が含まれているか確認してください。</p><div class="self-check-row"><button id="mockSelfOk" class="primary" type="button">できた</button><button id="mockSelfNg" class="secondary" type="button">できなかった</button></div>`;document.getElementById('mockSelfOk').onclick=()=>submitMockAnswer({manualCorrect:true,answerLabel:ta.value});document.getElementById('mockSelfNg').onclick=()=>submitMockAnswer({manualCorrect:false,answerLabel:ta.value});};
+  check.onclick=()=>{const elapsedMs=Math.max(0,Math.round(performance.now()-state.answerPresentation.started));recordAnswerAttempt(q,{correct:null,answer:enteredAnswer('text',[ta.value]),phase:'intermediate',elapsedMs});ta.disabled=true;check.disabled=true;document.getElementById('dontKnow').disabled=true;const fb=document.getElementById('feedback');fb.hidden=false;fb.className='feedback';fb.innerHTML=`<strong>模範解答</strong><p>${escapeHtml(q.modelAnswer||q.answerText||'')}</p><p>${escapeHtml(q.explanation||'')}</p><p class="help">自分の答えに必要な内容が含まれているか確認してください。</p><div class="self-check-row"><button id="mockSelfOk" class="primary" type="button">できた</button><button id="mockSelfNg" class="secondary" type="button">できなかった</button></div>`;document.getElementById('mockSelfOk').onclick=()=>submitMockAnswer({manualCorrect:true,answerLabel:ta.value,elapsedMs});document.getElementById('mockSelfNg').onclick=()=>submitMockAnswer({manualCorrect:false,answerLabel:ta.value,elapsedMs});};
   area.append(ta,check);
  }else{
-  const input=document.createElement('input');input.type='text';input.className='answer-input';input.placeholder='答えを入力';input.autocomplete='off';const submit=document.createElement('button');submit.className='primary';submit.type='button';submit.textContent='解答して次へ';submit.onclick=()=>submitMockAnswer({text:input.value,answerLabel:input.value});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit.click()}});area.append(input,submit);setTimeout(()=>input.focus(),0);
+  const input=document.createElement('input');input.type='text';input.className='answer-input';input.maxLength=4000;input.placeholder='答えを入力';input.autocomplete='off';const submit=document.createElement('button');submit.className='primary';submit.type='button';submit.textContent='解答して次へ';submit.onclick=()=>submitMockAnswer({text:input.value,answerLabel:input.value});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit.click()}});area.append(input,submit);setTimeout(()=>input.focus(),0);
  }
 }
-function submitMockAnswer({choice=null,text='',multi=[],order=[],fills=[],answerLabel='',dontKnow=false,manualCorrect=null}={}){
+function submitMockAnswer({choice=null,text='',multi=[],order=[],fills=[],answerLabel='',dontKnow=false,manualCorrect=null,elapsedMs}={}){
  const q=state.session[state.index];if(!q)return;let correct=false;
  if(!dontKnow){
   if(q.type==='choice')correct=choice===q.answer;
@@ -1268,8 +1348,15 @@ function submitMockAnswer({choice=null,text='',multi=[],order=[],fills=[],answer
   else if(q.type==='text')correct=manualCorrect===true;
   else correct=acceptedTextAnswers(q).some(a=>normalizeText(a)===normalizeText(text));
  }
+ const answer=dontKnow?skippedAnswer(q)
+  :q.type==='choice'?enteredAnswer('choice',[q.choices[choice]],[choice])
+  :q.type==='multi'?enteredAnswer('multi',multi.map(i=>q.choices[i]),multi)
+  :q.type==='reorder'?enteredAnswer('reorder',order.map(i=>q.items[i]),order)
+  :q.type==='fill'?enteredAnswer('fill',fills)
+  :enteredAnswer(q.type,[q.type==='text'?answerLabel:text]);
+ recordAnswerAttempt(q,{correct,dontKnow,answer,elapsedMs,selfJudged:manualCorrect!==null});
  const pts=state.sessionContext?.points?.[q.id]||0;if(correct)state.score+=pts;
- state.answers.push({questionId:q.id,correct,dontKnow,answer:answerLabel,points:correct?pts:0,maxPoints:pts,answeredAt:new Date().toISOString()});if(!correct)saveMissed(q,dontKnow);
+ state.answers.push({questionId:q.id,correct,dontKnow,answer:answerLabel,selfJudged:manualCorrect!==null,points:correct?pts:0,maxPoints:pts,answeredAt:new Date().toISOString()});if(!correct)saveMissed(q,dontKnow);
  state.index++;renderQuestion();
 }
 function mockSubjectBreakdown(){
@@ -1291,7 +1378,7 @@ function finishMockExam(timeUp=false){
  if(state.sessionContext?.mode!=='mockExam')return;stopMockTimer();const total=state.session.length,correct=state.answers.filter(a=>a.correct).length,score=Math.round(state.score),rate=total?Math.round(correct/total*100):0;const unanswered=Math.max(0,total-state.answers.length);
  const item={id:crypto.randomUUID?.()||String(Date.now()),examId:state.sessionContext.examId,examName:state.sessionContext.examName,at:new Date().toISOString(),grade:state.grade,score,totalPoints:100,correct,total,rate,timeUp,minutes:state.sessionContext.minutes,questionIds:state.session.map(q=>q.id),pointsByQuestion:{...(state.sessionContext.points||{})},answers:state.answers,materials:state.sessionContext.materials||[],textbookYear:state.sessionContext.textbookYear||null,retryOf:state.sessionContext.retryOf||null,rootAttemptId:state.sessionContext.rootAttemptId||null};if(!item.rootAttemptId)item.rootAttemptId=item.id;saveMockExamResult(item);state.mockExam.lastResultId=item.id;state.sessionContext.resultId=item.id;state.sessionContext.rootAttemptId=item.rootAttemptId;
  document.getElementById('resultEyebrow').textContent=timeUp?'時間終了・模擬テスト完了':'模擬テスト完了';document.getElementById('resultScore').textContent=`${score} / 100点`;document.getElementById('resultRate').textContent=`${correct}/${total}問正解・正答率 ${rate}%${unanswered?`・未解答 ${unanswered}問`:''}`;document.getElementById('retryQuiz').textContent='同じ問題に再挑戦';document.getElementById('backHomeResult').textContent='ホームへ戻る';renderMockResultDetails(item);
- const history=storeRead('studyHistory');history.push({at:item.at,grade:state.grade,subject:null,total,score:correct,rate,mode:'mockExam',examId:item.examId,materials:item.materials||[],textbookYear:item.textbookYear||null,questionIds:item.questionIds,answerResults:state.answers.map(a=>({questionId:a.questionId,correct:!!a.correct,dontKnow:!!a.dontKnow,answeredAt:a.answeredAt}))});storeWrite('studyHistory',JSON.stringify(history.slice(-300)));
+ const history=storeRead('studyHistory');history.push({at:item.at,grade:state.grade,subject:null,total:state.answers.length,score:correct,rate:state.answers.length?Math.round(correct/state.answers.length*100):0,mode:'mockExam',examId:item.examId,materials:item.materials||[],textbookYear:item.textbookYear||null,questionIds:state.answers.map(a=>a.questionId),answerResults:state.answers.map(a=>({questionId:a.questionId,correct:!!a.correct,dontKnow:!!a.dontKnow,answeredAt:a.answeredAt,selfJudged:a.selfJudged}))});storeWrite('studyHistory',JSON.stringify(history.slice(-300)));
  const logs=loadExamStudyLogs();logs.push({id:item.id,examId:item.examId,at:item.at,questionIds:state.answers.map(a=>a.questionId),score:correct,total,rate});storeWrite('examStudyLogs',JSON.stringify(logs.slice(-300)));updateStreak();showView('resultView');
 }
 function openStoredMockResult(id){const result=findMockExamResult(id);if(!result)return;stopMockTimer();state.mockExam.lastResultId=result.id;state.sessionContext={mode:'mockExamHistory',examId:result.examId,resultId:result.id};document.getElementById('resultEyebrow').textContent='過去の模擬テスト';document.getElementById('resultScore').textContent=`${Number(result.score)||0} / 100点`;document.getElementById('resultRate').textContent=`${Number(result.correct)||0}/${Number(result.total)||0}問正解・正答率 ${Number(result.rate)||0}%`;renderMockResultDetails(result,{historical:true});showView('resultView');}
@@ -1316,21 +1403,21 @@ function buildDailySession(count=20){
 }
 const ENTRANCE_SUBJECTS=['japanese','english','math'];
 
-function startEntranceSession(session,mode){
+function startEntranceSession(session,mode,gradesByQuestion=null){
  state.session=session;
  state.index=0;
  state.score=0;
  state.answers=[];
  state.subject=null;
  resetRecallSessionState();
- state.sessionContext={mode,startedAt:performance.now()};
+ state.sessionContext={mode,gradesByQuestion,startedAt:performance.now()};
  showView('playView');
  renderQuestion();
 }
 
 function startEntranceDiagnostic(){
  const session=[];
- const usedIds=new Set(),usedUnits=new Set(),usedPassages=new Set();
+ const usedIds=new Set(),usedUnits=new Set(),usedPassages=new Set(),gradesByQuestion=new Map();
  const pool=shuffleCopy(state.builtInQuestions.filter(q=>
   ENTRANCE_SUBJECTS.includes(q.subject)&&matchesSelectedTextbook(q)&&
   ['choice','fill','word'].includes(q.type)&&questionDifficulty(q)<=2
@@ -1351,12 +1438,13 @@ function startEntranceDiagnostic(){
     }
     session.push(question);
     usedIds.add(question.id);
+    gradesByQuestion.set(question.id,grade);
     if(question.passage)usedPassages.add(question.passage);
     usedUnits.add(`${subject}/${question.unit}`);
    }
   }
  }
- startEntranceSession(session,'entranceDiagnostic');
+ startEntranceSession(session,'entranceDiagnostic',gradesByQuestion);
 }
 
 function renderEntranceResult(){
@@ -1397,7 +1485,8 @@ function entrancePracticeLimits(latest){
  return limits;
 }
 
-function startEntrancePractice(){
+async function startEntrancePractice(){
+ await refreshAnswerEvidence();
  const history=studyHistory();
  const latest=new Map();
  for(const record of history){
@@ -1407,6 +1496,12 @@ function startEntrancePractice(){
    if(!prior||at>=prior.at)latest.set(answer.questionId,{at,correct:answer.correct});
   }
  }
+ const {byUnit,problems}=detailedEvidence();
+ for(const row of answerEvidence){
+  if(row.correct===null)continue;
+  const at=Date.parse(row.at),prior=latest.get(row.questionId);
+  if(!prior||at>=prior.at)latest.set(row.questionId,{at,correct:row.correct,selfJudged:row.selfJudged});
+ }
  const limits=entrancePracticeLimits(latest);
  const missed=new Map(storeRead('missedQuestions').map(entry=>[entry.questionId,entry]));
  const sets=ENTRANCE_SUBJECTS.map((subject,index)=>{
@@ -1414,10 +1509,16 @@ function startEntrancePractice(){
   const pool=smartQuestionOrder(state.builtInQuestions.filter(q=>
    q.subject===subject&&matchesSelectedTextbook(q)&&q.type!=='text'
   ),{entrancePractice:true});
+  const weakUnit=q=>{
+   const unit=byUnit.get(`${q.subject}/${q.unit}`);
+   return unit?.first>=3&&unit.correct/unit.first<0.6?1:0;
+  };
+  pool.sort((a,b)=>weakUnit(b)-weakUnit(a));
   const needsRetry=q=>{
    const entry=missed.get(q.id);
    const answer=latest.get(q.id);
-   return entry&&(!answer?.correct||Date.parse(entry.lastAt)>answer.at);
+   const problem=problems.get(q.id);
+   return (problem?.count>=2&&!problem.recovered)||(entry&&(!answer?.correct||answer.selfJudged||Date.parse(entry.lastAt)>answer.at));
   };
   const used=new Set(),questions=[];
   const take=(candidates,count)=>{
@@ -1463,7 +1564,154 @@ document.getElementById('cancelExamEditTop').onclick=openExamPlans;document.getE
 document.getElementById('cancelMockExam')?.addEventListener('click',openExamPlans);document.getElementById('startMockExam')?.addEventListener('click',startMockExam);document.getElementById('mockCountChoices')?.addEventListener('click',e=>{const b=e.target.closest('[data-mock-count]');if(!b)return;state.mockExam.count=b.dataset.mockCount==='all'?'all':Number(b.dataset.mockCount);renderMockSetupChoices();updateMockSetupSummary();});document.getElementById('mockMinuteChoices')?.addEventListener('click',e=>{const b=e.target.closest('[data-mock-minutes]');if(!b)return;state.mockExam.minutes=Number(b.dataset.mockMinutes);renderMockSetupChoices();updateMockSetupSummary();});
 
 
-function openStats(){showView('statsView');renderStatsDashboard();}
+function openStats(){showView('statsView');renderStatsDashboard();renderDetailedAnswerStats();}
+function answerWasIndependent(row){
+ return !row.hints&&!row.choicesShown&&!row.selfJudged;
+}
+
+function detailedEvidence(){
+ const bySubject=new Map(),byUnit=new Map(),problems=new Map(),seenPresentations=new Set();
+ const add=(group,key,row)=>{
+  let item=group.get(key);
+  if(!item){
+   item={first:0,correct:0,independent:0,independentCorrect:0,assisted:0,assistedCorrect:0,retry:0,recovered:0,elapsedMs:0};
+   group.set(key,item);
+  }
+  if(!seenPresentations.has(row.presentationId)){
+   if(row.attemptKind==='initial'){
+    item.first++;
+    item.correct+=Number(row.correct);
+    item.elapsedMs+=row.elapsedMs;
+   }else item.retry++;
+  }
+  if(answerWasIndependent(row)){
+   item.independent++;
+   item.independentCorrect+=Number(row.correct);
+  }else{
+   item.assisted++;
+   item.assistedCorrect+=Number(row.correct);
+  }
+  return item;
+ };
+ for(const row of answerEvidence){
+  if(row.correct===null)continue;
+  const key=`${row.subject}/${row.unit}`;
+  add(bySubject,row.subject,row);
+  add(byUnit,key,row);
+  if(!seenPresentations.has(row.presentationId)){
+   seenPresentations.add(row.presentationId);
+   if(!row.correct){
+    const misses=problems.get(row.questionId)||{count:0,lastPresentation:null,recovered:false};
+    misses.count++;
+    misses.lastPresentation=row.presentationId;
+    misses.recovered=false;
+    problems.set(row.questionId,misses);
+   }
+  }
+  const problem=problems.get(row.questionId);
+  if(problem&&!problem.recovered&&problem.lastPresentation!==row.presentationId&&row.correct&&answerWasIndependent(row)){
+   problem.recovered=true;
+   byUnit.get(key).recovered++;
+   bySubject.get(row.subject).recovered++;
+  }
+ }
+ return {bySubject,byUnit,problems};
+}
+
+function detailedRates(item){
+ const ratio=(correct,total)=>total?`${correct}/${total}問 (${Math.round(correct/total*100)}%)`:'—';
+ if(!item)return '直近の記録なし';
+ return [
+  item.first?`初回 ${ratio(item.correct,item.first)}`:'初回の記録なし',
+  `自力 ${ratio(item.independentCorrect,item.independent)}`,
+  `補助あり ${ratio(item.assistedCorrect,item.assisted)}`,
+  item.first?`初回平均 ${Math.round(item.elapsedMs/item.first/1000)}秒`:null,
+  `再挑戦 ${item.retry}回`,
+  `別の出題で自力正解に回復 ${item.recovered}回`,
+  item.first<3?'初回データ不足':null,
+ ].filter(Boolean).join(' ／ ');
+}
+
+async function renderDetailedAnswerStats(){
+ const content=document.getElementById('answerAnalysis');
+ const subjectSelect=document.getElementById('answerAnalysisSubject');
+ try{
+  await refreshAnswerEvidence();
+  if(!subjectSelect.options.length){
+   for(const subject of state.curriculum.subjects){
+    const option=document.createElement('option');
+    option.value=subject.id;
+    option.textContent=subject.name;
+    subjectSelect.append(option);
+   }
+  }
+  const {bySubject,byUnit,problems}=detailedEvidence();
+  const subject=state.curriculum.subjects.find(item=>item.id===subjectSelect.value);
+  if(!subject)return;
+  const [total,known]=await Promise.all([AnswerHistory.count(),AnswerHistory.coveredUnits(subject.id)]);
+  if(subjectSelect.value!==subject.id)return;
+  content.replaceChildren();
+  const addLine=(title,detail)=>{
+   const row=document.createElement('p');
+   const name=document.createElement('strong');
+   name.textContent=title;
+   row.append(name,document.createTextNode(`　${detail}`));
+   content.append(row);
+  };
+  addLine('保存済み',`${total}件。分析は直近${answerEvidence.length}件です。`);
+  addLine(subject.name,detailedRates(bySubject.get(subject.id)));
+  const knownUnits=new Set(known);
+  const questions=statsQuestionMap();
+  for(const session of studyHistory()){
+   const ids=Array.isArray(session.answerResults)?session.answerResults.map(row=>row.questionId):session.questionIds||[];
+   for(const id of ids){
+    const q=questions.get(id);
+    if(q?.subject===subject.id)knownUnits.add(q.unit);
+   }
+  }
+  const repeated=[...problems.entries()].filter(([,p])=>p.count>=2&&!p.recovered)
+   .map(([id,p])=>({question:questions.get(id),count:p.count}))
+   .filter(x=>x.question?.subject===subject.id).sort((a,b)=>b.count-a.count).slice(0,5);
+  if(repeated.length)addLine('繰り返し誤答',repeated.map(x=>`${x.question.id}（${x.count}回）`).join('、'));
+  for(const unit of subject.fields.flatMap(field=>field.units)){
+   const item=byUnit.get(`${subject.id}/${unit.id}`);
+   const weak=item?.first>=3&&item.correct/item.first<0.6?'要復習 ／ ':'';
+   addLine(unit.name,item?weak+detailedRates(item):knownUnits.has(unit.id)?'直近の詳細解答なし':'未学習（この端末に記録なし）');
+  }
+ }catch{
+  content.textContent='詳細解答を読み込めませんでした。';
+ }
+}
+
+function downloadStudyFile(body,type,filename){
+ const url=URL.createObjectURL(new Blob([body],{type}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=filename;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function exportDetailedAnswers(format){
+ const status=document.getElementById('answerExportStatus');
+ try{
+  await answerWrites;
+  const rows=await AnswerHistory.all();
+  const csv=format==='csv';
+  downloadStudyFile(csv?'\uFEFF'+AnswerHistory.csv(rows):AnswerHistory.json(rows),
+   csv?'text/csv;charset=utf-8':'application/json',`study-answers-${dateOnlyLocal()}.${format}`);
+  status.textContent=`${rows.length}件を書き出しました。`;
+ }catch{
+  status.textContent='詳細解答を書き出せませんでした。';
+ }
+}
+
+document.getElementById('answerAnalysisSubject')?.addEventListener('change',renderDetailedAnswerStats);
+document.getElementById('exportAnswerCsv')?.addEventListener('click',()=>exportDetailedAnswers('csv'));
+document.getElementById('exportAnswerJson')?.addEventListener('click',()=>exportDetailedAnswers('json'));
+
 function statsQuestionMap(){return new Map(state.questionBank.map(q=>[q.id,q]));}
 function statsSubjectName(id){const s=state.curriculum?.subjects.find(x=>x.id===id);return s?`${s.icon} ${s.name}`:'不明';}
 function statsUnitInfo(q){
@@ -1494,7 +1742,7 @@ function renderStatsDashboard(){
  const total=history.reduce((n,h)=>n+(Number(h.total)||0),0),correct=history.reduce((n,h)=>n+(Number(h.score)||0),0),rate=total?Math.round(correct/total*100):0;
  const streak=Number(storeRead('streakDays')||0);const missed=storeRead('missedQuestions').length;
  const summary=document.getElementById('statsSummary');
- summary.innerHTML=`<div class="stats-summary-card"><small>解いた問題</small><strong>${total}</strong><span>問</span></div><div class="stats-summary-card"><small>正答率</small><strong>${rate}</strong><span>%</span></div><div class="stats-summary-card"><small>連続学習</small><strong>${streak}</strong><span>日</span></div><div class="stats-summary-card"><small>苦手問題</small><strong>${missed}</strong><span>問</span></div>`;
+ summary.innerHTML=`<div class="stats-summary-card"><small>完了分の問題</small><strong>${total}</strong><span>問</span></div><div class="stats-summary-card"><small>正答率</small><strong>${rate}</strong><span>%</span></div><div class="stats-summary-card"><small>連続学習</small><strong>${streak}</strong><span>日</span></div><div class="stats-summary-card"><small>苦手問題</small><strong>${missed}</strong><span>問</span></div>`;
  renderWeeklyStudy(history);renderRecallStats();renderSubjectStats();renderWeakUnitStats();renderMockExamHistory();renderMockTrendStats();renderRecentHistory(history);
 }
 function renderWeeklyStudy(history){
@@ -1976,24 +2224,35 @@ function backupSummaryFromData(data){
  };
 }
 function openBackup(){showView('backupView');renderReplaceUndo();pendingBackupData=null;const p=document.getElementById('backupPreview');if(p)p.hidden=true;const a=document.getElementById('backupImportActions');if(a)a.hidden=true;const f=document.getElementById('backupFile');if(f)f.value='';document.getElementById('importBackupStatus').textContent='';}
-function downloadBackup(){
+async function downloadBackup(){
  const payload={app:'30min-study',schemaVersion:1,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),data:backupDataSnapshot()};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob);const a=document.createElement('a');const d=new Date();const ymd=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
- a.href=url;a.download=`study-backup-${ymd}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- const sum=backupSummaryFromData(payload.data);document.getElementById('exportBackupStatus').textContent=`保存しました：学習履歴${sum.history}件・登録問題${sum.custom}問・定期テスト${sum.exams}件`;
+ let detailUnavailable=false;
+ try{
+  await answerWrites;
+  payload.answerAttempts=await AnswerHistory.all();
+ }catch{
+  detailUnavailable=true;
+ }
+ downloadStudyFile(JSON.stringify(payload),'application/json',`study-backup-${dateOnlyLocal()}.json`);
+ const sum=backupSummaryFromData(payload.data);
+ document.getElementById('exportBackupStatus').textContent=`保存しました：学習履歴${sum.history}件・登録問題${sum.custom}問・定期テスト${sum.exams}件。${detailUnavailable?'詳細解答を読み込めなかったため、このファイルには含まれません。':`詳細解答${payload.answerAttempts.length}件を含みます。`}`;
 }
 function validateBackup(obj){
  if(!obj||obj.app!=='30min-study'||obj.schemaVersion!==1||typeof obj.data!=='object'||obj.data===null||Array.isArray(obj.data))throw new Error('このアプリのバックアップ形式ではありません。');
  // キーごとに型を検証し、壊れたキーは取り込まない。正常なキーは正規化した値だけを使う。
  const {clean,issues}=StorageGuard.validateBackupData(obj.data,BACKUP_KEYS);
- if(!Object.keys(clean).length)throw new Error('取り込めるデータがありません。ファイルが壊れている可能性があります。');
- return {app:obj.app,schemaVersion:1,exportedAt:typeof obj.exportedAt==='string'?obj.exportedAt:'',data:clean,issues};
+ let answerAttempts=[];
+ if(Object.hasOwn(obj,'answerAttempts')){
+  try{answerAttempts=AnswerHistory.validate(obj.answerAttempts);}
+  catch{throw new Error('詳細解答の形式が正しくありません。');}
+ }
+ if(!Object.keys(clean).length&&!answerAttempts.length)throw new Error('取り込めるデータがありません。ファイルが壊れている可能性があります。');
+ return {app:obj.app,schemaVersion:1,exportedAt:typeof obj.exportedAt==='string'?obj.exportedAt:'',data:clean,issues,answerAttempts};
 }
 function renderBackupPreview(payload){
  const sum=backupSummaryFromData(payload.data);const el=document.getElementById('backupPreview');const t=payload.exportedAt?new Date(payload.exportedAt):null;const when=t&&!Number.isNaN(t.getTime())?t.toLocaleString('ja-JP'):'日時不明';
  const corrupt=(payload.issues||[]).filter(i=>i.status==='corrupt'),repaired=(payload.issues||[]).filter(i=>i.status==='repaired');
- el.innerHTML=`<strong>バックアップを確認</strong><dl class="backup-summary"><div><dt>作成日時</dt><dd>${escapeHtml(when)}</dd></div><div><dt>学習履歴</dt><dd>${Number(sum.history)}件</dd></div><div><dt>苦手問題</dt><dd>${Number(sum.missed)}問</dd></div><div><dt>登録問題</dt><dd>${Number(sum.custom)}問</dd></div><div><dt>定期テスト</dt><dd>${Number(sum.exams)}件</dd></div><div><dt>紙テスト下書き</dt><dd>${Number(sum.drafts)}件</dd></div></dl>`;
+ el.innerHTML=`<strong>バックアップを確認</strong><dl class="backup-summary"><div><dt>作成日時</dt><dd>${escapeHtml(when)}</dd></div><div><dt>学習履歴</dt><dd>${Number(sum.history)}件</dd></div><div><dt>詳細解答</dt><dd>${payload.answerAttempts.length}件</dd></div><div><dt>苦手問題</dt><dd>${Number(sum.missed)}問</dd></div><div><dt>登録問題</dt><dd>${Number(sum.custom)}問</dd></div><div><dt>定期テスト</dt><dd>${Number(sum.exams)}件</dd></div><div><dt>紙テスト下書き</dt><dd>${Number(sum.drafts)}件</dd></div></dl>`;
  if(corrupt.length||repaired.length){const p=document.createElement('p');p.className='backup-warning';p.textContent=`注意：${corrupt.length?`壊れていて読めない項目が${corrupt.length}種類あります（取り込みません）。`:''}${repaired.length?`不正な記録${repaired.reduce((n,i)=>n+i.dropped,0)}件を除外しました。`:''}`;el.append(p);}
  el.hidden=false;document.getElementById('backupImportActions').hidden=false;
  const block=replaceBlockReason(payload);const rep=document.getElementById('replaceBackup');if(rep){rep.disabled=!!block;rep.title=block||'';}if(block){const p=document.createElement('p');p.className='help';p.textContent=`置き換えはできません：${block}（「追加」は使えます）`;el.append(p);}
@@ -2066,16 +2325,46 @@ function renderReplaceUndo(){
 function undoReplace(){
  const snap=loadReplaceSnapshot();if(!snap){renderReplaceUndo();showAppNotice('置き換える前のデータの控えが読めないため、元に戻せません。','error');return;}
  const {data:clean,issues}=snap;
- if(!confirm('置き換える前のデータに戻します。現在のデータは、置き換え前のデータで上書きされます。続けますか？'))return;
+ if(!confirm('置き換え前の学習データに戻します。詳細解答の履歴は保持します。続けますか？'))return;
  const before=backupDataSnapshot();BACKUP_KEYS.forEach(k=>storeRemove(k));let ok=true;Object.entries(clean).forEach(([k,v])=>{ok=storeWrite(k,v)&&ok});
  if(!ok){BACKUP_KEYS.forEach(k=>storeRemove(k));Object.entries(before).forEach(([k,v])=>{try{localStorage.setItem(k,v)}catch{}});showAppNotice('元に戻せませんでした。保存容量を確認してください。','error');return;}
  storeRemove(REPLACE_SNAPSHOT_KEY);refreshAfterBackup();document.getElementById('importBackupStatus').textContent=`置き換える前のデータに戻しました${issues.length?'（読めない部分は除きました）':''}。`;
 }
 document.getElementById('undoReplaceBackup')?.addEventListener('click',undoReplace);
-function refreshAfterBackup(){renderReplaceUndo();refreshQuestionBank();migrateTextbookPreference();initSchoolTextbookSettings();renderTextbookSettings();renderQuiz();fillImportSubjects();fillManageSubjects();renderExamPlanList();renderDailyPlanPreview();document.getElementById('streakDays').textContent=storeRead('streakDays')||0;checkStoredDataIntegrity();}
+function refreshAfterBackup(){legacyAnsweredQuestions=new Set(studyHistory().flatMap(h=>(h.answerResults||[]).map(answer=>answer.questionId)));renderReplaceUndo();refreshQuestionBank();migrateTextbookPreference();initSchoolTextbookSettings();renderTextbookSettings();renderQuiz();fillImportSubjects();fillManageSubjects();renderExamPlanList();renderDailyPlanPreview();document.getElementById('streakDays').textContent=storeRead('streakDays')||0;checkStoredDataIntegrity();}
 document.getElementById('exportBackup')?.addEventListener('click',downloadBackup);
 document.getElementById('backupFile')?.addEventListener('change',async e=>{
- const file=e.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw new Error('バックアップファイルが大きすぎます（上限5MB）。');const text=await file.text();let parsed;try{parsed=JSON.parse(text);}catch{throw new Error('JSONとして読み込めません。');}const obj=validateBackup(parsed);pendingBackupData=obj;renderBackupPreview(obj);document.getElementById('importBackupStatus').textContent='内容を確認して、追加または置き換えを選んでください。';}catch(err){pendingBackupData=null;document.getElementById('backupPreview').hidden=true;document.getElementById('backupImportActions').hidden=true;document.getElementById('importBackupStatus').textContent=`読み込めませんでした：${err.message}`;}
+ const file=e.target.files?.[0];if(!file)return;try{if(file.size>64*1024*1024)throw new Error('バックアップファイルが大きすぎます（上限64MB）。');const text=await file.text();let parsed;try{parsed=JSON.parse(text);}catch{throw new Error('JSONとして読み込めません。');}const obj=validateBackup(parsed);pendingBackupData=obj;renderBackupPreview(obj);document.getElementById('importBackupStatus').textContent='内容を確認して、追加または置き換えを選んでください。';}catch(err){pendingBackupData=null;document.getElementById('backupPreview').hidden=true;document.getElementById('backupImportActions').hidden=true;document.getElementById('importBackupStatus').textContent=`読み込めませんでした：${err.message}`;}
 });
-document.getElementById('mergeBackup')?.addEventListener('click',()=>{if(!pendingBackupData)return;const ok=mergeBackupData(pendingBackupData.data);refreshAfterBackup();document.getElementById('importBackupStatus').textContent=ok?'現在のデータにバックアップを追加しました。':'一部を保存できませんでした。保存容量を確認してください。';});
-document.getElementById('replaceBackup')?.addEventListener('click',()=>{if(!pendingBackupData)return;const block=replaceBlockReason(pendingBackupData);if(block){document.getElementById('importBackupStatus').textContent=`置き換えはできません：${block}`;return;}if(!confirm('この端末に現在保存されている学習データを、選択したバックアップの内容で置き換えます。続けますか？'))return;const ok=replaceBackupData(pendingBackupData.data);refreshAfterBackup();document.getElementById('importBackupStatus').textContent=ok?`バックアップの内容でこの端末のデータを置き換えました${loadReplaceSnapshot()?'（置き換え前のデータは端末内に1世代控えています）':''}。`:'置き換えを中止しました。';});
+let backupImportRunning=false;
+async function applyBackup(replace){
+ const payload=pendingBackupData;
+ if(!payload||backupImportRunning)return;
+ const status=document.getElementById('importBackupStatus');
+ if(replace){
+  const block=replaceBlockReason(payload);
+  if(block){status.textContent=`置き換えはできません：${block}`;return;}
+  if(!confirm('学習データをバックアップで置き換えます。詳細解答の履歴は現在の記録に追加します。続けますか？'))return;
+ }
+ backupImportRunning=true;
+ try{
+  const ok=replace?replaceBackupData(payload.data):mergeBackupData(payload.data);
+  if(replace&&!ok){status.textContent='置き換えを中止しました。';return;}
+  refreshAfterBackup();
+  status.textContent=ok?(replace?`バックアップの内容でこの端末のデータを置き換えました${loadReplaceSnapshot()?'（置き換え前のデータは端末内に1世代控えています）':''}。`:'現在のデータにバックアップを追加しました。'):'一部を保存できませんでした。保存容量を確認してください。';
+  if(payload.answerAttempts.length){
+   await answerWrites;
+   try{
+    const inserted=await AnswerHistory.merge(payload.answerAttempts);
+    await refreshAnswerEvidence();
+    status.textContent+=`詳細解答を${inserted}件追加しました（重複は除外）。`;
+   }catch{
+    status.textContent+='詳細解答は保存できませんでした。保存容量を確認し、「追加」で再試行できます。';
+   }
+  }
+ }finally{
+  backupImportRunning=false;
+ }
+}
+document.getElementById('mergeBackup')?.addEventListener('click',()=>applyBackup(false));
+document.getElementById('replaceBackup')?.addEventListener('click',()=>applyBackup(true));

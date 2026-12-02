@@ -193,6 +193,16 @@ async function main() {
     await page.locator('#homeView [data-action=entranceDiagnostic]').click();
     await page.locator('#playView.active').waitFor();
     assert.equal(await page.locator('#quizProgress').textContent(), '1 / 18');
+    const legacyQuestionId = before.studyHistory[0].answerResults[0].questionId;
+    assert(await page.evaluate(id=>legacyAnsweredQuestions.has(id),legacyQuestionId));
+    await page.locator('#dontKnow').click();
+    await page.waitForFunction(async()=>await AnswerHistory.count()===1);
+    const [offlineAttempt]=await page.evaluate(()=>AnswerHistory.all());
+    assert.equal(offlineAttempt.dontKnow,true);
+    assert.equal(offlineAttempt.questionVersion,version);
+    await page.reload();
+    await waitForVersion(page,version);
+    assert.equal(await page.evaluate(()=>AnswerHistory.count()),1,'offline attempt persists on offline reload');
     assert.deepEqual(errors, []);
     console.log(`PASS HTTPS same-origin v0.44.9 → v${version}: local records, backup restore, CSP/middleware fixture, PWA cache and offline diagnosis`);
   } finally {

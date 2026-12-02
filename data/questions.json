@@ -62339,6 +62339,66 @@
         ]
       ],
       "explanation": "y は9から1になり、変化量は1−9=−8。x の変化量は1−(−3)=4なので、変化の割合は−8÷4=−2です。"
+    },
+    {
+      "id": "v0480_math_g1_linear_fee",
+      "subject": "math",
+      "unit": "linear-equation",
+      "field": "equations",
+      "grades": [
+        1
+      ],
+      "difficulty": 1,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "入館料300円に、1回120円の体験を何回か追加したら合計1,020円になった。体験は（1）回です。",
+      "blanks": [
+        [
+          "6"
+        ]
+      ],
+      "explanation": "体験を x 回とすると 300+120x=1020。120x=720 なので x=6。300+120×6=1020 で確かめられます。"
+    },
+    {
+      "id": "v0480_math_g2_y_intercept",
+      "subject": "math",
+      "unit": "linear-function",
+      "field": "functions",
+      "grades": [
+        2
+      ],
+      "difficulty": 2,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "一次関数 y=ax+b で、x=2 のとき y=7、x=5 のとき y=1 です。傾き a は（1）、切片 b は（2）です。",
+      "blanks": [
+        [
+          "-2"
+        ],
+        [
+          "11"
+        ]
+      ],
+      "explanation": "x が3増えると y は6減るので a=(1−7)÷(5−2)=−2。7=−2×2+b に代入して b=11。"
+    },
+    {
+      "id": "v0480_math_g3_square_root_length",
+      "subject": "math",
+      "unit": "square-roots",
+      "field": "numbers",
+      "grades": [
+        3
+      ],
+      "difficulty": 1,
+      "type": "fill",
+      "source": "original-admission-practice",
+      "question": "面積が72cm²の正方形の一辺を a√2 cm（aは正の整数）と表すと、a は（1）です。",
+      "blanks": [
+        [
+          "6"
+        ]
+      ],
+      "explanation": "一辺は √72 cm。72=36×2 だから √72=6√2。√2 の係数は6です。"
     }
   ],
   "notes": "Ver.0.44: 静岡地区5教科の品質監査対応。無効な短答・弱い複数選択・重複を整理し、本文/表/記述を用いたオリジナル問題を追加。表示時の選択肢シャッフル等はアプリ側で対応。 Exact duplicate prompts in the Shizuoka 5-subject scope were de-duplicated, preferring stimulus-based/higher-order items. Removed 320 generic/repetitive publisher-template questions from the Shizuoka scope for replacement with source-based original practice. Removed 101 remaining generic material-outline prompts for Shizuoka Japanese/English. Added a curated set of original Shizuoka-exam-style reading, writing, data, experiment, graph, reasoning and proof questions across the five core subjects. Ver.0.44.1: A-priority correctness fixes: passage/answer consistency, reorder duplicate-token grading support in app, shuffle-safe explanations, fixed-order labeled choices, grade alignment, and invalid alternative-answer cleanup. Ver.0.44.2: unified G1 English stimulus, removed Grade prefixes, balanced newly introduced distractor lengths, and added regression checks for stimulus consistency/Grade prefixes/answer-length imbalance. Ver.0.44.3: resolved answer-length warnings with passage-specific distractors, refined G1 English reading/writing, and moved reorder grading into a shared runtime/test module. Ver.0.44.4: replaced elimination-cue distractors in Shizuoka core questions, refined G1 English reading/writing, and promoted distractor-cue regression checks to CI errors. Ver.0.44.5: resolved the remaining ambiguous item, replaced weak or ungrammatical distractors, removed eight semantic duplicates in the Shizuoka scope, removed Unit-name leakage from English passages, and expanded regression checks for cue words and duplicated content. Ver.0.44.6: removed additional semantic duplicates, fixed grade-inappropriate English, strengthened distractors/proof, replaced the linear-function bar chart with a table, diversified multi-select answer counts, and prepared written-response mock-exam support. Ver.0.44.7: fixed subject-scoped exam-plan unit matching via shared ExamScope helper, added cross-subject regression tests, revised grade-1 Unit 1 English to use only early-course expressions, removed 10 explicitly identified semantic duplicates, and refined a modern-society definition prompt."

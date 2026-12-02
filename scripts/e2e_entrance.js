@@ -68,7 +68,11 @@ async function run(browser, width) {
     assert.match(await page.locator('#entranceResult').textContent(), /国語 5\/6.*英語 6\/6.*数学 6\/6/s);
     await assertNoOverflow(page, `result at ${width}px`);
     await page.screenshot({path: path.join(screenshotDir, `entrance-result-${width}.png`)});
+    await page.waitForFunction(async()=>await AnswerHistory.count()===18);
+    const grades = await page.evaluate(async()=>Object.fromEntries((await AnswerHistory.all()).map(row=>[row.questionId,row.grade])));
+    for(const [index,question] of questions.entries())assert.equal(grades[question.id],Math.floor(index%6/2)+1,'diagnostic grade cohort');
     await page.click('#retryQuiz');
+    await page.locator('#playView.active').waitFor();
     const practice = await page.evaluate(() => state.session.map(q => ({id: q.id, subject: q.subject})));
     assert.equal(practice[0].id, questions[0].id);
     for (const [subject, total] of [['japanese', 8], ['english', 8], ['math', 4]]) {
@@ -85,6 +89,7 @@ async function run(browser, width) {
       storeWrite('studyHistory', JSON.stringify(history));
     }, questions[0].id);
     await page.click('[data-action=entrancePractice]');
+    await page.locator('#playView.active').waitFor();
     assert.equal(await page.locator('#quizProgress').textContent(), '1 / 20');
     assert.equal(await page.evaluate(() => state.session[0].id), questions[0].id);
     await page.evaluate(() => {
@@ -96,6 +101,7 @@ async function run(browser, width) {
       goHome();
     });
     await page.click('[data-action=entrancePractice]');
+    await page.locator('#playView.active').waitFor();
     const adaptive = await page.evaluate(() => state.session.reduce((totals,q)=>{
       totals[q.subject]=(totals[q.subject]||0)+1;
       return totals;

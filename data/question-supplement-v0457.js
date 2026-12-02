@@ -121,11 +121,9 @@ window.QUESTION_SUPPLEMENTS.push({
       "textbookPublisher": "common",
       "type": "text",
       "difficulty": 3,
-      "stimulusTitle": "Art display",
-      "passage": "Two paintings were displayed in the town hall. One was painted by a student and the other by a local artist. The student's painting was smaller, but many people stopped to look at it.",
       "question": "「その絵は生徒によって描かれました」を受け身で英文1文にしなさい。",
       "modelAnswer": "The painting was painted by a student.",
-      "explanation": "採点観点：①The painting ②was painted ③by a student。",
+      "explanation": "採点観点：① The painting または That painting で絵を主語にする。② was painted で過去の受け身にする。③ by a student で描いた人を示す。",
       "source": "original-v0.45.7"
     },
     {
@@ -328,6 +326,271 @@ window.QUESTION_SUPPLEMENTS.push({
       "modelAnswer": "I cannot study with you on Saturday. How about studying together at the library on Sunday?",
       "explanation": "①土曜日は一緒に勉強できないこと、②日曜日に図書館で一緒に勉強する提案、の2点で確認します。How about studying together at the library on Sunday? や Can we study together at the library on Sunday instead? のどちらでも提案が伝わります。",
       "source": "original-entrance-foundations-v0477"
+    },
+    {
+      "id": "entrance_en_g1_lunch_location",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        1
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 2,
+      "question": "ソラとジュンは今日、どこで昼食を食べていますか。",
+      "stimulusTitle": "中1英語 火曜日の昼休み",
+      "passage": "Sora usually eats lunch in his classroom. On Tuesdays, he eats with Jun in the music room. Today is Tuesday, but the music room is closed. The art room is open, but students cannot eat there. Sora and Jun are in the classroom now. They are eating lunch together. They can play music in the gym after lunch.",
+      "choices": [
+        "体育館",
+        "音楽室",
+        "教室",
+        "美術室"
+      ],
+      "answer": 2,
+      "explanation": "Sora and Jun are in the classroom now. They are eating lunch together. とあるので、今日は教室です。音楽室は火曜日のふだんの場所で、体育館は今日の昼食後に音楽を演奏できる場所です。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g1_action_now",
+      "subject": "english",
+      "field": "language",
+      "unit": "past-progressive",
+      "grades": [
+        1
+      ],
+      "textbookPublisher": "common",
+      "type": "fill",
+      "difficulty": 1,
+      "question": "Aya plays basketball after school. を「アヤは今、バスケットボールをしています。」に変えます。play の形を変え、空欄に英語1語を書きなさい。\nAya is （1） basketball now.",
+      "blanks": [
+        [
+          "playing"
+        ]
+      ],
+      "explanation": "今している動作には「be動詞＋動詞の -ing 形」を使います。is はすでにあるので空欄は playing。「放課後に（ふだん）する」習慣は Aya plays ... で表します。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g2_may_not_sure",
+      "subject": "english",
+      "field": "language",
+      "unit": "future-modal",
+      "grades": [
+        2
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 2,
+      "question": "「放課後、図書館に行くかもしれませんが、まだ分かりません。」に合う文にするため、空欄に入る語を選びなさい。 I (　　) go to the library after school, but I am not sure yet.",
+      "choices": [
+        "can",
+        "may",
+        "must",
+        "should"
+      ],
+      "answer": 1,
+      "explanation": "may＋動詞の原形は、ここでは「～かもしれない」。I am not sure yet. が、まだ確かでないことを表します。must は「～しなければならない」、should は「～したほうがよい」、can はこの文では「～できる」です。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g2_finish_packing",
+      "subject": "english",
+      "field": "language",
+      "unit": "infinitive-gerund",
+      "grades": [
+        2
+      ],
+      "textbookPublisher": "common",
+      "type": "fill",
+      "difficulty": 1,
+      "question": "「ハナは練習へ出かける前にかばんに荷物を詰め終えました。」を表すように、pack の形を変えて空欄に英語1語を書きなさい。\nHana finished （1） her bag before she left for practice.",
+      "blanks": [
+        [
+          "packing"
+        ]
+      ],
+      "explanation": "finish のあとに「終えた行動」を置くときは動詞の -ing 形を使います。finish packing her bag で「かばんに荷物を詰め終える」。finished の -ed は文の時制、packing の -ing は finish のあとに来る形です。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_continuation_now",
+      "subject": "english",
+      "field": "language",
+      "unit": "present-perfect",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "fill",
+      "difficulty": 2,
+      "question": "「私は京都に3年間住んでいます（今も住んでいます）。」に合うように、live を使って空欄に英語2語を書きなさい。短縮形は使いません。\nI （1） in Kyoto for three years.",
+      "blanks": [
+        [
+          "have lived"
+        ]
+      ],
+      "explanation": "過去に住み始め、今も続いていることは現在完了「have＋過去分詞」で表せます。I have lived ... for three years. の for は「～の間」。I lived ... と過去形にすると、今も住んでいることは示しません。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_passive_photos",
+      "subject": "english",
+      "field": "language",
+      "unit": "comparison-passive",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "reorder",
+      "difficulty": 2,
+      "question": "「これらの写真は私たちの先生が撮りました。」を These photos から始まる英語にするよう、語句を並べ替えなさい。",
+      "items": [
+        "These photos",
+        "were",
+        "taken",
+        "by",
+        "our teacher",
+        "."
+      ],
+      "answerOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "explanation": "写真は「撮られた」側なので、主語を These photos にすると受け身になります。複数の写真で、撮影は過去なので were。take の過去分詞 taken を続け、撮った人は by our teacher で示します。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_cup_return_location",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 2,
+      "question": "土曜日に机に気づいた来場者が、カップを借りなかった理由は何ですか。",
+      "stimulusTitle": "中3英語 文化祭の貸し出しカップ",
+      "passage": "Yuki and Ben wanted to reduce waste at their school festival. They brought forty reusable cups to lend to visitors. On Saturday, they put the cups on a table near the school gate. They lent nine cups that day. Some visitors with paper cups said that they did not see the table. Another visitor saw the table, but he did not borrow a cup because he did not know where to return it.\n\nOn Sunday morning, before the festival opened again, the students made two changes. They moved the table next to the place where drinks were sold. They also put a return box by the exit and made a large sign for it. On Sunday they lent twenty-eight cups. They found twenty-six in the return box. The other two cups were handed back to the students at the table.\n\nYuki now wants to try the same plan at the school sports day. She will record how many cups are lent each hour. Ben wants to do something else, too. Before making a new sign, he plans to ask a few visitors what the old sign tells them. He thinks numbers can show that something has changed, while a conversation can help explain why.",
+      "choices": [
+        "返す場所が分からなかったから。",
+        "机の場所を見落としていたから。",
+        "貸し出しが終わったと思ったから。",
+        "すでに自分のカップを持っていたから。"
+      ],
+      "answer": 0,
+      "explanation": "第1段落の最後の because he did not know where to return it が根拠です。この来場者は机を見ています。「机に気づかなかった」のは、その前の文に出てくる別の来場者です。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_cup_returns_count",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 2,
+      "question": "日曜日に貸し出したカップの返却について、本文と一致する内容はどれですか。",
+      "stimulusTitle": "中3英語 文化祭の貸し出しカップ",
+      "passage": "Yuki and Ben wanted to reduce waste at their school festival. They brought forty reusable cups to lend to visitors. On Saturday, they put the cups on a table near the school gate. They lent nine cups that day. Some visitors with paper cups said that they did not see the table. Another visitor saw the table, but he did not borrow a cup because he did not know where to return it.\n\nOn Sunday morning, before the festival opened again, the students made two changes. They moved the table next to the place where drinks were sold. They also put a return box by the exit and made a large sign for it. On Sunday they lent twenty-eight cups. They found twenty-six in the return box. The other two cups were handed back to the students at the table.\n\nYuki now wants to try the same plan at the school sports day. She will record how many cups are lent each hour. Ben wants to do something else, too. Before making a new sign, he plans to ask a few visitors what the old sign tells them. He thinks numbers can show that something has changed, while a conversation can help explain why.",
+      "choices": [
+        "箱に28個返り、机には返却がなかった。",
+        "箱に26個返り、残り2個は戻らなかった。",
+        "箱に2個返り、残り26個は机に戻った。",
+        "箱に26個返り、残り2個は机に戻った。"
+      ],
+      "answer": 3,
+      "explanation": "第2段落では、貸し出しは28個、返却箱に26個、貸し出し机に直接2個です。返却箱にない2個にも The other two cups were handed back ... と返却先が書かれているので、28個とも戻っています。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_cup_cause_limit",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 3,
+      "question": "貸し出しの机の移動と返却場所の表示について、本文の2日間の記録から判断できないことはどれですか。",
+      "stimulusTitle": "中3英語 文化祭の貸し出しカップ",
+      "passage": "Yuki and Ben wanted to reduce waste at their school festival. They brought forty reusable cups to lend to visitors. On Saturday, they put the cups on a table near the school gate. They lent nine cups that day. Some visitors with paper cups said that they did not see the table. Another visitor saw the table, but he did not borrow a cup because he did not know where to return it.\n\nOn Sunday morning, before the festival opened again, the students made two changes. They moved the table next to the place where drinks were sold. They also put a return box by the exit and made a large sign for it. On Sunday they lent twenty-eight cups. They found twenty-six in the return box. The other two cups were handed back to the students at the table.\n\nYuki now wants to try the same plan at the school sports day. She will record how many cups are lent each hour. Ben wants to do something else, too. Before making a new sign, he plans to ask a few visitors what the old sign tells them. He thinks numbers can show that something has changed, while a conversation can help explain why.",
+      "choices": [
+        "二つの変更を行ったのは何曜日か。",
+        "どちらの変更が貸し出し増加により役立ったか。",
+        "移動した机は何の近くに置かれたか。",
+        "貸し出し数は変更後に増えたか減ったか。"
+      ],
+      "answer": 1,
+      "explanation": "日曜日は机の移動と返却場所の表示を同時に行いました。貸し出しが9個から28個に増えたことは分かりますが、一つずつ試した記録がないので、どちらがより効果的だったかは判断できません。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_cup_ben_interviews",
+      "subject": "english",
+      "field": "communication",
+      "unit": "reading",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "choice",
+      "difficulty": 3,
+      "question": "ベンが、貸し出した数を記録するだけでなく、来場者と話したいと考える理由は何ですか。",
+      "stimulusTitle": "中3英語 文化祭の貸し出しカップ",
+      "passage": "Yuki and Ben wanted to reduce waste at their school festival. They brought forty reusable cups to lend to visitors. On Saturday, they put the cups on a table near the school gate. They lent nine cups that day. Some visitors with paper cups said that they did not see the table. Another visitor saw the table, but he did not borrow a cup because he did not know where to return it.\n\nOn Sunday morning, before the festival opened again, the students made two changes. They moved the table next to the place where drinks were sold. They also put a return box by the exit and made a large sign for it. On Sunday they lent twenty-eight cups. They found twenty-six in the return box. The other two cups were handed back to the students at the table.\n\nYuki now wants to try the same plan at the school sports day. She will record how many cups are lent each hour. Ben wants to do something else, too. Before making a new sign, he plans to ask a few visitors what the old sign tells them. He thinks numbers can show that something has changed, while a conversation can help explain why.",
+      "choices": [
+        "来場者と係の生徒で、返却の数を別々に確かめるため。",
+        "新しい案内を作ったあと、読み方を来場者に説明するため。",
+        "案内がどう伝わったかを知り、変化の理由を考えるため。",
+        "運動会でカップが足りなくなる時間帯を予想するため。"
+      ],
+      "answer": 2,
+      "explanation": "最後の文は、数字は変化があったことを、会話は変化が起きた理由を理解する助けになると述べています。来場者が今の案内をどう読んだかを聞けば、数字からは分からないことが見えてきます。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g2_rain_message",
+      "subject": "english",
+      "field": "communication",
+      "unit": "writing",
+      "grades": [
+        2
+      ],
+      "textbookPublisher": "common",
+      "type": "text",
+      "difficulty": 2,
+      "question": "部活動の仲間に、雨が降ったら体育館で練習すると知らせ、上履きを持ってくるよう頼みます。英語2文で書きなさい。\n語のヒント　体育館 gym、上履き indoor shoes",
+      "modelAnswer": "If it rains, we will practice in the gym. Please bring your indoor shoes.",
+      "explanation": "①雨が降ることを条件として練習場所を体育館と伝える、②上履きを持ってくるよう頼む、の2点を確認します。If it rains の中は現在形で、練習の予定は will practice。Please bring ... は Can you bring ...? でも依頼が伝わります。",
+      "source": "original-entrance-practice"
+    },
+    {
+      "id": "entrance_en_g3_after_school_recommendation",
+      "subject": "english",
+      "field": "communication",
+      "unit": "writing",
+      "grades": [
+        3
+      ],
+      "textbookPublisher": "common",
+      "type": "text",
+      "difficulty": 2,
+      "question": "架空の学校で、新しく来た生徒に放課後に行ってみるとよい場所を勧めます。場所を一つ勧め、その理由を一つ説明する英文を2文で書きなさい。",
+      "modelAnswer": "You should visit the art room after school. You can meet students who like drawing there.",
+      "explanation": "①放課後に行く場所を一つ勧める、②その場所に合った理由を伝える、の2点を確認します。You should visit ... や Why don’t you visit ...? で提案できます。場所や理由は自由です。たとえば図書室なら、読みたい本を借りられることを理由にできます。",
+      "source": "original-entrance-practice"
     }
   ]
 });

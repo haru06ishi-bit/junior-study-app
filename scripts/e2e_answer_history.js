@@ -218,12 +218,6 @@ async function run(browser, width) {
         await page.locator('#selfNg').click();
       }
       await waitForCount(page, ++count);
-      if (type === 'choice') {
-        page.once('dialog', dialog => dialog.accept());
-        await page.click('#quitQuiz');
-        await page.reload();
-        await waitForCount(page, count);
-      }
       const matching = (await readAttempts(page)).filter(attempt => attempt.questionId === q.id && attempt.phase === 'final');
       assert.equal(matching.length, 1, type);
       const [attempt] = matching;
@@ -252,6 +246,12 @@ async function run(browser, width) {
         assert.equal(attempt.selfJudged, true);
       }
       assert.equal(await page.locator('#playView.active').count(), 1, 'persist before finishing the session');
+      if (type === 'choice') {
+        page.once('dialog', dialog => dialog.accept());
+        await page.click('#quitQuiz');
+        await page.reload();
+        await waitForCount(page, count);
+      }
     }
 
     const recall = await begin(page, 'fill', {id: 'v032_so_ms_fill_02', recall: true});

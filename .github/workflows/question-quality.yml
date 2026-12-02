@@ -87,3 +87,8 @@ jobs:
       - run: node scripts/e2e_entrance.js
       - run: node scripts/e2e_upgrade.js
       - run: node scripts/e2e_answer_history.js
+      - name: Verify deployed Cloudflare preview
+        if: github.event_name == 'pull_request' && github.event.number == 24 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/entrance-readiness'
+        env:
+          PREVIEW_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/e2e_pages_preview.js

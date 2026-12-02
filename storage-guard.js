@@ -59,7 +59,8 @@
   const NULLABLE_OBJECT_KEYS=['japaneseLearningPrefs'];
   const SCALAR={
     streakDays:v=>{const n=int(v,0,0,100000);return String(n);},
-    lastStudyDate:v=>typeof v==='string'&&DATE_RE.test(v)?v:''
+    lastStudyDate:v=>typeof v==='string'&&DATE_RE.test(v)?v:'',
+    homeStudyMode:v=>v==='entrance'?'entrance':'regular'
   };
   function kindOf(key){if(ITEM[key])return'array';if(OBJECT_KEYS.includes(key))return'object';if(NULLABLE_OBJECT_KEYS.includes(key))return'nullableObject';if(SCALAR[key])return'scalar';return'unknown';}
   function defaultFor(key){const k=kindOf(key);return k==='array'?[]:k==='object'?{}:k==='nullableObject'?null:k==='scalar'?SCALAR[key](null):null;}

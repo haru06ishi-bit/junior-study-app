@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" />
   <title>30分スタディ</title>
-  <link rel="stylesheet" href="style.css?v=0.48.0" />
+  <link rel="stylesheet" href="style.css?v=0.48.1" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin />
@@ -37,7 +37,11 @@
       </div>
     </section>
     <section id="homeView" class="view active">
-      <button class="hero-card" data-action="daily">
+      <div class="home-study-mode" role="group" aria-label="ホームの学習モード">
+        <button type="button" data-home-mode="regular" aria-pressed="true">通常学習</button>
+        <button type="button" data-home-mode="entrance" aria-pressed="false">高校入試対策</button>
+      </div>
+      <button id="dailyStudyHero" class="hero-card" data-action="daily">
         <span class="hero-icon">⏱️</span>
         <span><strong>今日の30分</strong><small id="dailyHeroSubtitle">苦手・未学習を優先して20問</small></span>
       </button>
@@ -63,14 +67,15 @@
         <button id="installApp" class="primary" type="button">ホーム画面に追加</button>
       </section>
 
-      <section class="step-card" aria-labelledby="entranceHeading">
+      <section id="entranceCard" class="step-card entrance-home-card" aria-labelledby="entranceHeading">
         <h2 id="entranceHeading">高校入試の基礎対策</h2>
-        <p class="help">中1〜中3の国語・英語・数学を各6問で確認します。</p>
-        <button class="primary" data-action="entranceDiagnostic">3教科の基礎診断</button>
-        <button class="secondary wide" data-action="entrancePractice">3教科の復習（30分目安）</button>
+        <p class="help">入試の国語・英語・数学を、中1〜中3の範囲から練習します。</p>
+        <button id="entrancePracticeStart" class="primary" type="button" data-action="entrancePractice">3教科の復習（30分目安）</button>
+        <button class="secondary wide entrance-diagnostic-button" type="button" data-action="entranceDiagnostic">3教科の基礎診断（18問）</button>
+        <p class="help">復習は3教科で計20問です。診断は各教科6問で、未出題の単元は未評価です。</p>
       </section>
 
-      <div class="mode-grid">
+      <div id="homeTools" class="mode-grid">
         <button class="mode-card" data-action="quiz"><span>📝</span><strong>小テスト対策</strong><small>範囲を細かく選ぶ</small></button>
         <button class="mode-card" data-action="exam"><span>📚</span><strong>定期テスト対策</strong><small>複数教科をまとめる</small></button>
         <button class="mode-card" data-action="review"><span>🔁</span><strong>苦手を復習</strong><small>間違えた問題を優先</small></button>
@@ -562,27 +567,27 @@
   </div>
 
   <canvas id="captureCanvas" hidden></canvas>
-  <script src="data/curriculum.js?v=0.48.0"></script>
-  <script src="data/questions.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0449.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0450.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0451.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0452.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0453.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0454.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0455.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0456.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0457.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0458.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0459.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0460.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0461.js?v=0.48.0"></script>
-  <script src="data/question-supplement-v0464.js?v=0.48.0"></script>
-  <script src="reorder-grading.js?v=0.48.0"></script>
-  <script src="exam-scope.js?v=0.48.0"></script>
-  <script src="recall-ladder.js?v=0.48.0"></script>
-  <script src="storage-guard.js?v=0.48.0"></script>
-  <script src="answer-history.js?v=0.48.0"></script>
-  <script src="app.js?v=0.48.0"></script>
+  <script src="data/curriculum.js?v=0.48.1"></script>
+  <script src="data/questions.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0449.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0450.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0451.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0452.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0453.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0454.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0455.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0456.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0457.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0458.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0459.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0460.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0461.js?v=0.48.1"></script>
+  <script src="data/question-supplement-v0464.js?v=0.48.1"></script>
+  <script src="reorder-grading.js?v=0.48.1"></script>
+  <script src="exam-scope.js?v=0.48.1"></script>
+  <script src="recall-ladder.js?v=0.48.1"></script>
+  <script src="storage-guard.js?v=0.48.1"></script>
+  <script src="answer-history.js?v=0.48.1"></script>
+  <script src="app.js?v=0.48.1"></script>
 </body>
 </html>

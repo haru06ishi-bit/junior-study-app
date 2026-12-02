@@ -31,6 +31,28 @@ async function run(browser, width) {
     await page.goto(base);
     await page.waitForFunction(() => state.builtInQuestions.length > 0);
     if (width === 320) await page.evaluate(() => saveSchoolTextbookPreference({district: 'shizuoka'}));
+    assert(await page.locator('#dailyStudyHero').isVisible(), 'regular study remains the default');
+    await page.locator('#dailyStudyHero').click();
+    assert.equal(await page.evaluate(() => state.sessionContext.mode), 'daily');
+    await page.locator('[data-nav=homeView]').click();
+    await page.getByRole('button', {name: '高校入試対策', exact: true}).click();
+    assert.equal(await page.locator('[data-home-mode=entrance]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#entranceCard').evaluate(card => card.previousElementSibling.className), 'home-study-mode');
+    assert.equal(await page.locator('#dailyStudyHero').isVisible(), false);
+    assert.equal(await page.locator('#dailyPlanCard').isVisible(), false);
+    await page.getByRole('button', {name: '入試3教科で今日の30分'}).click();
+    await page.locator('#playView.active').waitFor();
+    const initialSubjects = await page.evaluate(() => state.session.map(q => q.subject));
+    for(const [subject,count] of [['japanese',8],['english',8],['math',4]]){
+      assert.equal(initialSubjects.filter(x=>x===subject).length,count);
+    }
+    await page.reload();
+    await page.waitForFunction(() => state.builtInQuestions.length > 0);
+    assert.equal(await page.locator('[data-home-mode=entrance]').getAttribute('aria-pressed'), 'true');
+    assert(await page.locator('[data-action=entranceDiagnostic]').isEnabled());
+    await assertNoOverflow(page, `entrance home at ${width}px`);
+    await page.screenshot({path: path.join(screenshotDir, `entrance-mode-${width}.png`)});
+
     await page.locator('#entranceHeading').locator('..').screenshot({
       path: path.join(screenshotDir, `entrance-home-${width}.png`),
     });
@@ -107,6 +129,14 @@ async function run(browser, width) {
       return totals;
     },{}));
     assert.deepEqual(adaptive,{japanese:8,english:5,math:7});
+    await page.locator('[data-nav=homeView]').click();
+    await page.getByRole('button', {name: '通常学習', exact: true}).click();
+    assert(await page.locator('#dailyStudyHero').isVisible());
+    assert(await page.locator('#dailyPlanCard').isVisible());
+    assert.equal(await page.locator('#entranceCard').evaluate(card=>card.nextElementSibling.id),'homeTools');
+    await page.reload();
+    assert(await page.locator('#dailyStudyHero').isVisible());
+
 
     assert.deepEqual(errors, []);
     console.log(`PASS entrance diagnosis, practice, persistence and layout at ${width}px`);

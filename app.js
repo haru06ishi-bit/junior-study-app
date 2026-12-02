@@ -1,4 +1,4 @@
-const APP_VERSION='0.48.0';
+const APP_VERSION='0.48.1';
 function formatDataVersion(base){
  const versions=(window.QUESTION_SUPPLEMENTS||[]).map(s=>s.version);
  return `アプリ ${APP_VERSION} / 単元 ${state.curriculum.version} / 問題 ${base} + 補充${versions.length}件（最新 ${versions.at(-1)||'なし'}）`;
@@ -289,6 +289,25 @@ function goHome(){stopCamera();stopMockTimer();showView('homeView');renderDailyP
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=goHome);
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>showView(b.dataset.nav));
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>handleAction(b.dataset.action));
+const homeModeButtons=document.querySelectorAll('[data-home-mode]');
+function renderHomeStudyMode(mode=storeRead('homeStudyMode')){
+ const entrance=mode==='entrance';
+ const hero=document.getElementById('dailyStudyHero');
+ const card=document.getElementById('entranceCard');
+ hero.hidden=entrance;
+ document.getElementById('dailyPlanCard').hidden=entrance;
+ (entrance?hero:document.getElementById('homeTools')).before(card);
+ document.getElementById('entrancePracticeStart').textContent=entrance
+  ?'入試3教科で今日の30分'
+  :'3教科の復習（30分目安）';
+ homeModeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeMode===(entrance?'entrance':'regular'))));
+}
+homeModeButtons.forEach(button=>button.onclick=()=>{
+ const mode=button.dataset.homeMode;
+ storeWrite('homeStudyMode',mode);
+ renderHomeStudyMode(mode);
+});
+
 function handleAction(action){
  if(action==='quiz'){showView('quizView');renderQuiz();}
  else if(action==='exam'){openExamPlans();}
@@ -305,6 +324,7 @@ function handleAction(action){
 }
 
 async function init(){
+ renderHomeStudyMode();
  refreshAnswerEvidence();
  checkStoredDataIntegrity();
  legacyAnsweredQuestions=new Set(studyHistory().flatMap(h=>(h.answerResults||[]).map(answer=>answer.questionId)));
@@ -2204,7 +2224,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 const BACKUP_KEYS=[
  'lastQuizSelection','missedQuestions','studyHistory','examStudyLogs','examPlans','mockExamResults',
  'customQuestions','lastStudyDate','streakDays','paperDrafts','schoolTextbookPreference','textbookStudyRanges',
- 'recallRecords','recallPracticePrefs','japaneseLearningPrefs'
+ 'recallRecords','recallPracticePrefs','japaneseLearningPrefs','homeStudyMode'
 ];
 let pendingBackupData=null;
 function safeJsonParse(value,fallback){try{return JSON.parse(value)}catch{return fallback}}
@@ -2274,6 +2294,7 @@ function mergeBackupData(data){
  let ok=true;
  Object.entries(BACKUP_MERGE_KEYS).forEach(([key,keyFn])=>{if(typeof data[key]!=='string')return;const incoming=StorageGuard.inspectRaw(key,data[key]).value;if(!Array.isArray(incoming)||!incoming.length)return;const current=storeRead(key);const merged=BACKUP_LIMITS[key]?StorageGuard.mergeByTime(current,incoming,keyFn,BACKUP_LIMITS[key]):uniqueMerge(current,incoming,keyFn);ok=storeWrite(key,JSON.stringify(merged))&&ok;});
  if(!storeRaw('lastQuizSelection')&&data.lastQuizSelection)ok=storeWrite('lastQuizSelection',data.lastQuizSelection)&&ok;
+ if(!storeRaw('homeStudyMode')&&data.homeStudyMode)ok=storeWrite('homeStudyMode',data.homeStudyMode)&&ok;
  if(data.recallRecords){const merged=RecallLadder.mergeRecords(storeRead('recallRecords'),safeJsonParse(data.recallRecords,{}));ok=storeWrite('recallRecords',JSON.stringify(merged))&&ok;}
  if(!storeRaw('recallPracticePrefs')&&data.recallPracticePrefs)ok=storeWrite('recallPracticePrefs',data.recallPracticePrefs)&&ok;
  if(data.japaneseLearningPrefs){try{const current=validJapaneseLearningPrefs(storeRead('japaneseLearningPrefs'));const incoming=validJapaneseLearningPrefs(safeJsonParse(data.japaneseLearningPrefs,null));if(!current&&incoming)ok=storeWrite('japaneseLearningPrefs',JSON.stringify(incoming))&&ok;}catch(err){console.warn('Japanese preference merge skipped',err)}}
@@ -2331,7 +2352,7 @@ function undoReplace(){
  storeRemove(REPLACE_SNAPSHOT_KEY);refreshAfterBackup();document.getElementById('importBackupStatus').textContent=`置き換える前のデータに戻しました${issues.length?'（読めない部分は除きました）':''}。`;
 }
 document.getElementById('undoReplaceBackup')?.addEventListener('click',undoReplace);
-function refreshAfterBackup(){legacyAnsweredQuestions=new Set(studyHistory().flatMap(h=>(h.answerResults||[]).map(answer=>answer.questionId)));renderReplaceUndo();refreshQuestionBank();migrateTextbookPreference();initSchoolTextbookSettings();renderTextbookSettings();renderQuiz();fillImportSubjects();fillManageSubjects();renderExamPlanList();renderDailyPlanPreview();document.getElementById('streakDays').textContent=storeRead('streakDays')||0;checkStoredDataIntegrity();}
+function refreshAfterBackup(){renderHomeStudyMode();legacyAnsweredQuestions=new Set(studyHistory().flatMap(h=>(h.answerResults||[]).map(answer=>answer.questionId)));renderReplaceUndo();refreshQuestionBank();migrateTextbookPreference();initSchoolTextbookSettings();renderTextbookSettings();renderQuiz();fillImportSubjects();fillManageSubjects();renderExamPlanList();renderDailyPlanPreview();document.getElementById('streakDays').textContent=storeRead('streakDays')||0;checkStoredDataIntegrity();}
 document.getElementById('exportBackup')?.addEventListener('click',downloadBackup);
 document.getElementById('backupFile')?.addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;try{if(file.size>64*1024*1024)throw new Error('バックアップファイルが大きすぎます（上限64MB）。');const text=await file.text();let parsed;try{parsed=JSON.parse(text);}catch{throw new Error('JSONとして読み込めません。');}const obj=validateBackup(parsed);pendingBackupData=obj;renderBackupPreview(obj);document.getElementById('importBackupStatus').textContent='内容を確認して、追加または置き換えを選んでください。';}catch(err){pendingBackupData=null;document.getElementById('backupPreview').hidden=true;document.getElementById('backupImportActions').hidden=true;document.getElementById('importBackupStatus').textContent=`読み込めませんでした：${err.message}`;}

@@ -189,3 +189,41 @@ progress{width:100%;height:12px;margin:10px 0}.import-question-editor{display:gr
 
 .answer-analysis {overflow-wrap:anywhere}
 .answer-analysis p {font-size:.88rem;line-height:1.55}
+
+
+.home-study-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid #d0d5dd;
+  border-radius: 16px;
+  background: #fff;
+}
+.home-study-mode button {
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d2939;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.home-study-mode button[aria-pressed="true"] { background: #1d2939; color: #fff; }
+.home-study-mode button:focus-visible,
+.entrance-home-card button:focus-visible {
+  outline: 3px solid #3472bf;
+  outline-offset: 2px;
+}
+#dailyStudyHero[hidden],
+#dailyPlanCard[hidden] { display: none; }
+.entrance-home-card h2 { margin: 0; }
+.entrance-home-card .entrance-diagnostic-button {
+  margin-top: 8px;
+  border-color: #315888;
+  background: #fff;
+  color: #194476;
+}
